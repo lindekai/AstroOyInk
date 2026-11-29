@@ -2,14 +2,23 @@
 """Erzeugt Schaltplan und Steckbrett-Bild (Breadboard) fuer AstroOyInk.
 
 Aufruf:  python3 tools/make_wiring_svgs.py docs/images
-Ausgabe: schaltplan.svg, breadboard.svg
+Ausgabe: schaltplan.svg, breadboard.svg (Deutsch)
+         wiring-diagram.svg, breadboard-en.svg (Englisch)
 
 Pinbelegung entspricht config.h (EPD_PIN_*, BATT_*, LOCAL_SENSOR_*).
 Bei Aenderungen dort hier nachziehen und neu erzeugen.
+Sichtbare Texte stehen als tr("deutsch", "english") direkt im Code.
 """
 import os, sys
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "docs/images"
+LANG = "de"                # wird unten in der Schleife je Ausgabe umgeschaltet
+
+
+def tr(de, en):
+    return en if LANG == "en" else de
+
+
 FONT = "ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, 'SF Mono', Menlo, Consolas, monospace"
 INK, RED, GREY, MUTED = "#1B1B1B", "#C8102E", "#8A8F99", "#5B6472"
@@ -128,18 +137,20 @@ def schematic():
             s.text(x, y + i * 17, ln, size, anchor, MUTED, italic=True)
 
     # --- Titel -------------------------------------------------------
-    s.text(30, 44, "AstroOyInk – Schaltplan", 26, weight=800)
-    s.text(30, 70, "ESP32-DevKit (WROOM-32) · Waveshare 7,5″ e-Paper V3 B/W/R · optional: LiPo-Akku, "
-                   "Akkuanzeige, USB-Erkennung, BME280 · Pinbelegung laut config.h", 13, fill=MUTED)
+    s.text(30, 44, tr("AstroOyInk – Schaltplan", "AstroOyInk – Wiring Diagram"), 26, weight=800)
+    s.text(30, 70, tr("ESP32-DevKit (WROOM-32) · Waveshare 7,5″ e-Paper V3 B/W/R · optional: LiPo-Akku, "
+                      "Akkuanzeige, USB-Erkennung, BME280 · Pinbelegung laut config.h",
+                      "ESP32-DevKit (WROOM-32) · Waveshare 7.5″ e-Paper V3 B/W/R · optional: LiPo battery, "
+                      "battery gauge, USB detection, BME280 · pinout as in config.h"), 13, fill=MUTED)
     s.text(1570, 44, "v1.0.0-rc1", 13, "end", MUTED, 700, mono=True)
 
     # --- A: Stromversorgung ------------------------------------------
-    frame(30, 95, 1540, 320, "A   STROMVERSORGUNG – Akkubetrieb (optional)", opt=True)
+    frame(30, 95, 1540, 320, tr("A   STROMVERSORGUNG – Akkubetrieb (optional)", "A   POWER SUPPLY – battery operation (optional)"), opt=True)
 
     # U1 TC4056
     s.rect(220, 150, 180, 150, fill="#FFFFFF")
     s.text(310, 175, "U1  TC4056", 14, "middle", weight=800)
-    s.text(310, 193, "Lademodul + DW01", 11, "middle", MUTED)
+    s.text(310, 193, tr("Lademodul + DW01", "Charger + DW01"), 11, "middle", MUTED)
     s.rect(236, 210, 46, 22, fill="#E6E8EC", stroke=INK, sw=1.5, rx=6)
     s.text(259, 225, "USB-C", 9, "middle", weight=700)
     for y, nm in ((180, "IN+"), (270, "IN−")):
@@ -163,8 +174,8 @@ def schematic():
     s.line(302, 345, 302, 385, w=2)
     s.line(316, 353, 316, 377, w=5)
     s.text(296, 350, "+", 13, "end", weight=800)
-    s.text(360, 362, "BT1  LiPo 3,7 V, 3500 mAh", 12, weight=700)
-    s.text(360, 379, "EEMB LP104567 (1 Zelle)", 12, fill=MUTED)
+    s.text(360, 362, tr("BT1  LiPo 3,7 V, 3500 mAh", "BT1  LiPo 3.7 V, 3500 mAh"), 12, weight=700)
+    s.text(360, 379, tr("EEMB LP104567 (1 Zelle)", "EEMB LP104567 (1 cell)"), 12, fill=MUTED)
 
     # OUT+ -> VBAT -> U2 VIN
     s.line(420, 180, 640, 180)
@@ -177,7 +188,7 @@ def schematic():
     # U2 TPS62827
     s.rect(660, 150, 180, 150, fill="#FFFFFF")
     s.text(750, 175, "U2  TPS62827", 14, "middle", weight=800)
-    s.text(750, 193, "Buck 3,3 V / 2 A", 11, "middle", MUTED)
+    s.text(750, 193, tr("Buck 3,3 V / 2 A", "Buck 3.3 V / 2 A"), 11, "middle", MUTED)
     s.text(750, 209, "(Adafruit 4920)", 11, "middle", MUTED)
     s.line(640, 180, 660, 180)
     s.text(666, 184, "VIN", 11, weight=700, mono=True)
@@ -193,29 +204,29 @@ def schematic():
     marker(436, 306, 1)
     marker(750, 128, 2)
     marker(1010, 158, 3)
-    comment(44, 330, ["Lädt mit 1 A bis 4,2 V,", "Schutz trennt bei ~2,5 V"], 11)
-    comment(670, 325, ["Ruhestrom ≈ 4 µA. Unter ~3,4 V", "Durchgang: VOUT folgt der Zelle."], 11)
-    comment(866, 214, ["Geht auf den ESP32-Pin 3V3,", "NICHT auf VIN/5V (Board-LDO)."], 11)
+    comment(44, 330, [tr("Lädt mit 1 A bis 4,2 V,", "Charges at 1 A to 4.2 V,"), tr("Schutz trennt bei ~2,5 V", "protection cuts off at ~2.5 V")], 11)
+    comment(670, 325, [tr("Ruhestrom ≈ 4 µA. Unter ~3,4 V", "Quiescent current ≈ 4 µA. Below ~3.4 V"), tr("Durchgang: VOUT folgt der Zelle.", "pass-through: VOUT follows the cell.")], 11)
+    comment(866, 214, [tr("Geht auf den ESP32-Pin 3V3,", "Goes to the ESP32 pin 3V3,"), tr("NICHT auf VIN/5V (Board-LDO).", "NOT to VIN/5V (board LDO).")], 11)
 
     # Netzteil-Alternative
     s.rect(1090, 140, 460, 250, fill="#FFFFFF", stroke="#C9CED8", sw=1.5, rx=8)
-    s.text(1110, 166, "Alternative: Netzteilbetrieb", 13, weight=800)
+    s.text(1110, 166, tr("Alternative: Netzteilbetrieb", "Alternative: USB power supply"), 13, weight=800)
     s.rect(1110, 190, 120, 50, fill="#F1F2F5", rx=6)
-    s.text(1170, 212, "USB-Netzteil", 12, "middle", weight=700)
+    s.text(1170, 212, tr("USB-Netzteil", "USB adapter"), 12, "middle", weight=700)
     s.text(1170, 229, "5 V", 11, "middle", MUTED)
     s.line(1230, 215, 1330, 215, w=2.5)
     s.poly([(1322, 209), (1330, 215), (1322, 221)])
     s.rect(1330, 190, 200, 50, fill="#F1F2F5", rx=6)
-    s.text(1430, 212, "Micro-USB am ESP32", 12, "middle", weight=700)
-    s.text(1430, 229, "(Board-LDO macht 3V3)", 11, "middle", MUTED)
-    comment(1110, 266, ["Block A und Block B entfallen komplett.",
-                        "In config.h: BATT_ENABLED 0 – kein Akku-Symbol.",
-                        "Nur Display (D) und optional BME280 (E)",
-                        "anschließen. Für Dauerbetrieb an der Wand",
-                        "ist das die einfachste Variante."], 12)
+    s.text(1430, 212, tr("Micro-USB am ESP32", "Micro-USB on ESP32"), 12, "middle", weight=700)
+    s.text(1430, 229, tr("(Board-LDO macht 3V3)", "(board LDO makes 3V3)"), 11, "middle", MUTED)
+    comment(1110, 266, [tr("Block A und Block B entfallen komplett.", "Blocks A and B are omitted entirely."),
+                        tr("In config.h: BATT_ENABLED 0 – kein Akku-Symbol.", "In config.h: BATT_ENABLED 0 – no battery icon."),
+                        tr("Nur Display (D) und optional BME280 (E)", "Connect only the display (D) and optionally"),
+                        tr("anschließen. Für Dauerbetrieb an der Wand", "the BME280 (E). For permanent wall mounting"),
+                        tr("ist das die einfachste Variante.", "this is the simplest option.")], 12)
 
     # --- B: Akkumessung ----------------------------------------------
-    frame(30, 435, 540, 575, "B   AKKUMESSUNG (ADC)")
+    frame(30, 435, 540, 575, tr("B   AKKUMESSUNG (ADC)", "B   BATTERY SENSING (ADC)"))
     # Teiler 1: VBAT -> GPIO34
     net(200, 505, "VBAT", "up")
     res_v(200, 505, 625, "R1", "100 kΩ")
@@ -237,16 +248,16 @@ def schematic():
     gnd(420, 910)
     s.text(470, 720, "optional", 11, fill=RED, weight=700)
     marker(360, 740, 5)
-    comment(50, 812, ["Teiler 1:2 → 4,2 V Akku = 2,1 V am ADC",
+    comment(50, 812, [tr("Teiler 1:2 → 4,2 V Akku = 2,1 V am ADC", "Divider 1:2 → 4.2 V battery = 2.1 V at ADC"),
                       "(config.h: BATT_VOLTAGE_DIVIDER 2.0f).",
-                      "Querstrom 4,2 V / 200 kΩ ≈ 21 µA, dauernd.",
-                      "GPIO34/35 sind reine Eingänge an ADC1",
-                      "→ messbar auch bei aktivem WLAN.",
-                      "R3/R4 nur für „USB“ im Header:",
-                      "BATT_USB_SENSE_PIN 35 (sonst -1)."], 12)
+                      tr("Querstrom 4,2 V / 200 kΩ ≈ 21 µA, dauernd.", "Divider current 4.2 V / 200 kΩ ≈ 21 µA, constant."),
+                      tr("GPIO34/35 sind reine Eingänge an ADC1", "GPIO34/35 are input-only pins on ADC1"),
+                      tr("→ messbar auch bei aktivem WLAN.", "→ readable even while WiFi is active."),
+                      tr("R3/R4 nur für „USB“ im Header:", "R3/R4 only for “USB” in the header:"),
+                      tr("BATT_USB_SENSE_PIN 35 (sonst -1).", "BATT_USB_SENSE_PIN 35 (otherwise -1).")], 12)
 
     # --- C: Mikrocontroller ------------------------------------------
-    frame(585, 435, 385, 575, "C   MIKROCONTROLLER")
+    frame(585, 435, 385, 575, tr("C   MIKROCONTROLLER", "C   MICROCONTROLLER"))
     s.rect(740, 485, 180, 490, fill="#FFFFFF", sw=2.5)
     s.text(830, 474, "U3  ESP32-WROOM-32", 13, "middle", weight=800)
     s.text(830, 735, "ESP32", 22, "middle", "#D5D8DE", 800)
@@ -273,14 +284,14 @@ def schematic():
     gnd(650, 578)
     s.text(668, 548, "C1", 12, weight=700)
     s.text(668, 564, "1500 µF", 11)
-    s.text(668, 578, "≥ 6,3 V", 11, fill=MUTED)
+    s.text(668, 578, tr("≥ 6,3 V", "≥ 6.3 V"), 11, fill=MUTED)
     marker(612, 560, 6)
     nc(720, 870)
-    s.text(704, 874, "frei", 11, "end", MUTED, italic=True)
+    s.text(704, 874, tr("frei", "unused"), 11, "end", MUTED, italic=True)
     marker(668, 890, 7)
     s.line(720, 945, 700, 945)
     gnd(700, 945)
-    comment(600, 990, ["Alle GND gemeinsam (Sternpunkt am ESP32)."], 11)
+    comment(600, 990, [tr("Alle GND gemeinsam (Sternpunkt am ESP32).", "All GNDs common (star point at the ESP32).")], 11)
 
     # --- D: Display ---------------------------------------------------
     frame(985, 435, 585, 315, "D   DISPLAY", right=True)
@@ -303,20 +314,20 @@ def schematic():
     # FPC + Panel
     for k in range(6):
         s.line(1220, 560 + k * 6, 1300, 560 + k * 6, stroke="#B88A2E", w=1.5)
-    s.text(1260, 552, "24-pol. FPC", 10, "middle", MUTED)
+    s.text(1260, 552, tr("24-pol. FPC", "24-pin FPC"), 10, "middle", MUTED)
     s.rect(1300, 468, 250, 192, fill="#ECEBE4", sw=2.5, rx=6)
     s.rect(1314, 482, 222, 150, fill="#FFFFFF", stroke="#B5BAC5", sw=1)
-    s.text(1425, 535, "Waveshare 7,5″ V3", 14, "middle", weight=800)
+    s.text(1425, 535, tr("Waveshare 7,5″ V3", "Waveshare 7.5″ V3"), 14, "middle", weight=800)
     s.text(1425, 555, "800 × 480 px", 11, "middle", MUTED)
-    s.text(1425, 571, "Schwarz / Weiß / Rot", 11, "middle", MUTED)
+    s.text(1425, 571, tr("Schwarz / Weiß / Rot", "Black / White / Red"), 11, "middle", MUTED)
     s.text(1425, 595, "GxEPD2_750c_Z08", 11, "middle", INK, 700, mono=True)
     s.text(1425, 650, "Panel", 10, "middle", MUTED)
     marker(1310, 700, 8)
-    comment(1330, 690, ["VCC nur 3,3 V! SPI-Pins frei", "wählbar: config.h EPD_PIN_*"], 11)
+    comment(1330, 690, [tr("VCC nur 3,3 V! SPI-Pins frei", "VCC 3.3 V only! SPI pins are"), tr("wählbar: config.h EPD_PIN_*", "configurable: config.h EPD_PIN_*")], 11)
     marker(962, 610, 9)
 
     # --- E: BME280 ----------------------------------------------------
-    frame(985, 760, 585, 250, "E   INNENSENSOR BME280 (optional)", right=True, opt=True)
+    frame(985, 760, 585, 250, tr("E   INNENSENSOR BME280 (optional)", "E   INDOOR SENSOR BME280 (optional)"), right=True, opt=True)
     s.rect(1100, 770, 120, 180, fill="#FFFFFF", dash="6 4")
     s.text(1160, 966, "U4  BME280", 12, "middle", weight=800)
     bpins = [(785, "VCC"), (815, "GND"), (845, "SCL"), (875, "SDA"), (905, "CSB"), (935, "SDO")]
@@ -336,18 +347,18 @@ def schematic():
     s.line(1080, 935, 1066, 935)
     net(1066, 935, "GND", "left")
     marker(1250, 800, 10)
-    comment(1270, 805, ["I²C, Adresse 0x76 (SDO → GND).",
-                        "SDO → 3V3 ergibt 0x77, dann",
+    comment(1270, 805, [tr("I²C, Adresse 0x76 (SDO → GND).", "I²C, address 0x76 (SDO → GND)."),
+                        tr("SDO → 3V3 ergibt 0x77, dann", "SDO → 3V3 gives 0x77, then"),
                         "LOCAL_SENSOR_ADDR 0x77.",
-                        "CSB HIGH = I²C-Modus (auf den",
-                        "meisten Breakouts schon gesetzt).",
-                        "Pull-ups für SDA/SCL sitzen",
-                        "auf dem Breakout.",
+                        tr("CSB HIGH = I²C-Modus (auf den", "CSB HIGH = I²C mode (already set"),
+                        tr("meisten Breakouts schon gesetzt).", "on most breakouts)."),
+                        tr("Pull-ups für SDA/SCL sitzen", "Pull-ups for SDA/SCL are"),
+                        tr("auf dem Breakout.", "on the breakout."),
                         "config.h: LOCAL_SENSOR_ENABLED 1"], 11)
 
     # --- Kommentare + Legende ----------------------------------------
-    frame(30, 1025, 1540, 375, "KOMMENTARE")
-    notes = [
+    frame(30, 1025, 1540, 375, tr("KOMMENTARE", "NOTES"))
+    notes_de = [
         "TC4056-Modul: B+ und OUT+ sind dasselbe Netz (VBAT). Der DW01-Schutz-FET sitzt im Minuszweig (B− ↔ OUT−), "
         "deshalb ist OUT− die System-Masse – nicht B−.",
         "TPS62827 (oder TPS62840 / TPS63802): Iq im einstelligen µA-Bereich ist entscheidend. "
@@ -369,19 +380,43 @@ def schematic():
         "Gezeigt sind die config.h-Defaults. Für den Aufbau auf einem Steckbrett (breadboard.svg): "
         "CS→GPIO33, BUSY→GPIO39, SDA→GPIO32, SCL→GPIO25.",
     ]
+    notes_en = [
+        "TC4056 module: B+ and OUT+ are the same net (VBAT). The DW01 protection FET sits in the negative path "
+        "(B− ↔ OUT−), so OUT− is the system ground – not B−.",
+        "TPS62827 (or TPS62840 / TPS63802): a quiescent current in the single-digit µA range is essential. "
+        "NO LM2596 module (~5 mA self-consumption) and no boost to 5 V.",
+        "Feed 3V3 straight into the 3V3 pin. Via VIN/5V everything would pass the board's AMS1117 LDO "
+        "(losses + quiescent current). To flash via USB, unplug the buck output or use OTA.",
+        "R1/R2 measure the cell voltage. The firmware reads analogReadMilliVolts() (factory-calibrated) and "
+        "multiplies by 2; 3.0 V = 0 %, 4.2 V = 100 %.",
+        "R3/R4 (optional) sit on the TC4056's 5 V input: with USB plugged in, GPIO35 sees ~2.5 V and the header "
+        "shows “USB” instead of a percentage.",
+        "Place C1 as close as possible to 3V3/GND of the ESP32 (polarity!). It absorbs WiFi transmit peaks "
+        "(~500 mA) – without it: “Brownout detector was triggered”.",
+        "5V/VIN stays unconnected on battery power. On a USB power supply, power comes in through the board's "
+        "Micro-USB socket.",
+        "On the Waveshare ESP32 e-Paper Driver Board, J1 is already wired on the PCB – just plug in the FPC cable. "
+        "On the DevKit, use 8 Dupont wires as shown.",
+        "GPIO15 is a strapping pin (only controls boot messages) and harmless as CS. "
+        "Avoid: GPIO 0, 2, 12 and 6–11 (flash).",
+        "Run the BME280 on 3.3 V only. Without a sensor, leave LOCAL_SENSOR_ENABLED 0 – the Indoor line is omitted.",
+        "Shown are the config.h defaults. For the single-breadboard build (breadboard-en.svg): "
+        "CS→GPIO33, BUSY→GPIO39, SDA→GPIO32, SCL→GPIO25.",
+    ]
+    notes = tr(notes_de, notes_en)
     y = 1068
     for i, n in enumerate(notes):
         marker(58, y - 4, i + 1)
         s.text(80, y + 1, n, 12.5)
         y += 28
     s.line(1060, 1382, 1100, 1382)
-    s.text(1108, 1386, "Pflicht", 11, fill=MUTED)
+    s.text(1108, 1386, tr("Pflicht", "required"), 11, fill=MUTED)
     s.line(1170, 1382, 1210, 1382, dash=D)
     s.text(1218, 1386, "optional", 11, fill=MUTED)
     dot(1300, 1382)
-    s.text(1312, 1386, "Verbindung", 11, fill=MUTED)
+    s.text(1312, 1386, tr("Verbindung", "junction"), 11, fill=MUTED)
     nc(1400, 1382)
-    s.text(1414, 1386, "nicht belegt", 11, fill=MUTED)
+    s.text(1414, 1386, tr("nicht belegt", "not connected"), 11, fill=MUTED)
     return s.out()
 
 
@@ -423,9 +458,11 @@ def breadboard():
     W, HH = 1440, 840
     s = Svg(W, HH)
     s.rect(0, 0, W, HH, fill="#FFFFFF", stroke="none", sw=0)
-    s.text(30, 44, "AstroOyInk – Steckbrett-Aufbau", 26, weight=800)
-    s.text(30, 66, "ESP32-DevKitC (38 Pins) auf einem Steckbrett (830 Kontakte) · alle Signale auf einer "
-                   "Stiftleiste · Steckbrett-Pins in config.h eintragen (Kasten unten)", 13, fill=MUTED)
+    s.text(30, 44, tr("AstroOyInk – Steckbrett-Aufbau", "AstroOyInk – Breadboard Build"), 26, weight=800)
+    s.text(30, 66, tr("ESP32-DevKitC (38 Pins) auf einem Steckbrett (830 Kontakte) · alle Signale auf einer "
+                      "Stiftleiste · Steckbrett-Pins in config.h eintragen (Kasten unten)",
+                      "ESP32-DevKitC (38 pins) on one breadboard (830 tie points) · all signals on one "
+                      "pin header · enter the breadboard pins in config.h (box below)"), 13, fill=MUTED)
 
     # --- Brett --------------------------------------------------------
     s.rect(BX, YA, X(COLS) + 24 - BX, R["+2"] + 16 - YA, fill="#F4F2EC", stroke="#D6D2C6", sw=1.5, rx=8)
@@ -514,7 +551,7 @@ def breadboard():
     s.rect(X(31) - 4, ey0 + 34, X(C0 + 18) + 8 - X(31), ey1 - ey0 - 62, fill="#2A5C3A", stroke="none", sw=0, rx=2)
     s.rect(X(31) + 2, ey0 + 40, X(37) - X(31), ey1 - ey0 - 74, fill="#C9CCD1", stroke="#9DA2A9", sw=1, rx=2)
     s.text((X(31) + X(37)) / 2 + 2, (ey0 + ey1) / 2, "ESP32-WROOM-32", 7.5, "middle", "#4A4F57", 800)
-    s.text((X(31) + X(37)) / 2 + 2, (ey0 + ey1) / 2 + 13, "Schirmblech", 8, "middle", "#6A7079")
+    s.text((X(31) + X(37)) / 2 + 2, (ey0 + ey1) / 2 + 13, tr("Schirmblech", "shield can"), 8, "middle", "#6A7079")
     ax = X(37) + 8
     s.poly([(ax, ey0 + 44), (ax + 8, ey0 + 44), (ax + 8, ey0 + 62), (ax, ey0 + 62), (ax, ey0 + 80),
             (ax + 8, ey0 + 80), (ax + 8, ey0 + 98), (ax, ey0 + 98), (ax, ey0 + 116), (ax + 8, ey0 + 116)],
@@ -527,7 +564,7 @@ def breadboard():
         s.circle(bx + 7, ey1 - 38, 3.5, fill="#2B2B2B", stroke="none", sw=0)
         s.text(bx + 7, ey1 - 48, nm, 7, "middle", "#C9CCD1", 700)
     s.text(X(25), (ey0 + ey1) / 2 - 2, "ESP32-DevKitC", 13, "middle", "#FFFFFF", 800)
-    s.text(X(25), (ey0 + ey1) / 2 + 13, "38 Pins · USB links", 9, "middle", "#AEB3BC")
+    s.text(X(25), (ey0 + ey1) / 2 + 13, tr("38 Pins · USB links", "38 pins · USB left"), 9, "middle", "#AEB3BC")
     for i, nm in enumerate(top_pins):
         x, y = H("b", C0 + i)
         hl = nm in used
@@ -549,7 +586,7 @@ def breadboard():
     s.a(f'<path d="M{cx+5},{cy-13} A15 15 0 0 1 {cx+5},{cy+13}" fill="none" stroke="#D9DCE6" stroke-width="5"/>')
     s.text(cx - 2, cy + 4, "−", 11, "middle", "#D9DCE6", 800)
     s.text(cx - 22, R["+"] - 28, "C1 1500 µF", 10, "end", INK, 700)
-    s.text(cx - 22, R["+"] - 16, "Streifen (−) → GND", 9, "end", MUTED)
+    s.text(cx - 22, R["+"] - 16, tr("Streifen (−) → GND", "stripe (−) → GND"), 9, "end", MUTED)
 
     # --- ESP-Versorgung -----------------------------------------------
     wire([H("a", pc("3V3")), (X(pc("3V3")), R["+"])], RED)
@@ -573,7 +610,7 @@ def breadboard():
     dx0, dy0 = X(15), 84
     dw = 22 * P + 30
     s.rect(dx0, dy0, dw, 62, fill="#2C2C30", stroke="#000", sw=1.5, rx=5)
-    s.text(dx0 + 12, dy0 + 18, "e-Paper HAT / Kabel → Waveshare 7,5″ V3", 11, "start", "#FFFFFF", 800)
+    s.text(dx0 + 12, dy0 + 18, tr("e-Paper HAT / Kabel → Waveshare 7,5″ V3", "e-Paper HAT / cable → Waveshare 7.5″ V3"), 11, "start", "#FFFFFF", 800)
     dnames = ["VCC", "GND", "DIN", "CLK", "CS", "DC", "RST", "BUSY"]
     dcol = [RED, "#1B1B1B", "#2F6FDE", "#F2C200", "#2BA84A", "#F07F1A", "#FFFFFF", "#8A5A2B"]
     pxs = [dx0 + 24 + i * 34 for i in range(8)]
@@ -612,7 +649,7 @@ def breadboard():
     # --- Stromversorgung rechts ---------------------------------------
     # U2 TPS62827: links VOUT/GND auf Hoehe der Schienen, rechts VIN/GND
     tx0, ty0 = 1010, 200
-    module(tx0, ty0, 120, 96, "TPS62827", "Buck 3,3 V", "#1D4E9A")
+    module(tx0, ty0, 120, 96, "TPS62827", tr("Buck 3,3 V", "Buck 3.3 V"), "#1D4E9A")
     for nm, y in (("VOUT", R["+"]), ("GND", R["-"])):
         pad(tx0 - 4, y)
         s.text(tx0 + 4, y + 3, nm, 8, "start", "#FFFFFFCC", 700)
@@ -623,7 +660,7 @@ def breadboard():
     wire([(tx0 - 8, R["-"]), (X(59), R["-"])], "#1B1B1B")
     # U1 TC4056 (Pads wie auf den gaengigen Modulen: OUT+, B+, B-, OUT-)
     cx0, cy0 = 1190, 200
-    module(cx0, cy0, 180, 96, "TC4056", "Lademodul, USB-C", "#2252A8")
+    module(cx0, cy0, 180, 96, "TC4056", tr("Lademodul, USB-C", "charger, USB-C"), "#2252A8")
     s.rect(cx0 + 180 - 8, cy0 + 32, 22, 32, fill="#C9CCD1", stroke="#8A8F99", sw=1, rx=4)
     pads = {"OUT+": cy0 + 16, "B+": cy0 + 38, "B−": cy0 + 58, "OUT−": cy0 + 80}
     for nm, y in pads.items():
@@ -642,9 +679,9 @@ def breadboard():
     # LiPo
     ly0 = 340
     s.rect(cx0 - 10, ly0, 210, 110, fill="#5C6E86", stroke="#3A4659", sw=1.5, rx=10)
-    s.text(cx0 + 95, ly0 + 46, "LiPo 3,7 V · 3500 mAh", 13, "middle", "#FFFFFF", 800)
+    s.text(cx0 + 95, ly0 + 46, tr("LiPo 3,7 V · 3500 mAh", "LiPo 3.7 V · 3500 mAh"), 13, "middle", "#FFFFFF", 800)
     s.text(cx0 + 95, ly0 + 64, "EEMB LP104567", 10, "middle", "#DDE3EC")
-    s.text(cx0 + 95, ly0 + 86, "Polung vor dem Anstecken prüfen!", 10, "middle", "#FFD5DA", 700)
+    s.text(cx0 + 95, ly0 + 86, tr("Polung vor dem Anstecken prüfen!", "Check polarity before connecting!"), 10, "middle", "#FFD5DA", 700)
     wire([(cx0, pads["B+"]), (cx0 - 22, pads["B+"]), (cx0 - 22, ly0 + 24), (cx0 - 10, ly0 + 24)], RED, r=8)
     wire([(cx0, pads["B−"]), (cx0 - 36, pads["B−"]), (cx0 - 36, ly0 + 44), (cx0 - 10, ly0 + 44)], "#1B1B1B", r=8)
 
@@ -661,42 +698,49 @@ def breadboard():
     # --- Schritte + config.h ------------------------------------------
     ly = 560
     s.rect(30, ly - 30, W - 60, HH - ly + 10, fill="#F7F8FA", stroke="#C9CED8", sw=1.5, rx=10)
-    s.text(48, ly - 8, "SCHRITTE & HINWEISE", 13, "start", MUTED, 700)
+    s.text(48, ly - 8, tr("SCHRITTE & HINWEISE", "STEPS & NOTES"), 13, "start", MUTED, 700)
     steps = [
-        "TC4056 + LiPo: B+/B− an die Zelle, OUT+/OUT− an VIN/GND des Buck. OUT+ ist zugleich VBAT (orange).",
-        "R1/R2 (2 × 100 kΩ): VBAT → R1 → Knoten → R2 → GND-Schiene; Knoten (gelb) zu GPIO34.",
-        "C1 1500 µF direkt in die Schienen neben 3V3: langes Bein (+) rot, Streifenseite (−) blau.",
-        "Buck-VOUT (3,3 V) auf die rote Schiene, von dort zum 3V3-Pin – nie auf 5V/VIN.",
-        "Display: VCC/GND auf die Schienen, DIN→14, CLK→13, CS→33, DC→27, RST→26, BUSY→VN (39).",
-        "DevKit mit der Leiste 3V3 … 5V in Reihe b stecken (andere Leiste in j, unbenutzt): Reihe a bleibt je Pin frei.",
-        "BME280 (optional): SCL→25, SDA→32, VCC/GND an die Schienen, SDO→GND (Adresse 0x76).",
-        "USB-Erkennung (optional, gestrichelt): TC4056 IN+ → R3/R4 → GPIO35, BATT_USB_SENSE_PIN 35.",
+        tr("TC4056 + LiPo: B+/B− an die Zelle, OUT+/OUT− an VIN/GND des Buck. OUT+ ist zugleich VBAT (orange).", "TC4056 + LiPo: B+/B− to the cell, OUT+/OUT− to VIN/GND of the buck. OUT+ is also VBAT (orange)."),
+        tr("R1/R2 (2 × 100 kΩ): VBAT → R1 → Knoten → R2 → GND-Schiene; Knoten (gelb) zu GPIO34.", "R1/R2 (2 × 100 kΩ): VBAT → R1 → node → R2 → GND rail; node (yellow) to GPIO34."),
+        tr("C1 1500 µF direkt in die Schienen neben 3V3: langes Bein (+) rot, Streifenseite (−) blau.", "C1 1500 µF straight into the rails next to 3V3: long leg (+) red, striped side (−) blue."),
+        tr("Buck-VOUT (3,3 V) auf die rote Schiene, von dort zum 3V3-Pin – nie auf 5V/VIN.", "Buck VOUT (3.3 V) to the red rail, from there to the 3V3 pin – never to 5V/VIN."),
+        tr("Display: VCC/GND auf die Schienen, DIN→14, CLK→13, CS→33, DC→27, RST→26, BUSY→VN (39).", "Display: VCC/GND to the rails, DIN→14, CLK→13, CS→33, DC→27, RST→26, BUSY→VN (39)."),
+        tr("DevKit mit der Leiste 3V3 … 5V in Reihe b stecken (andere Leiste in j, unbenutzt): Reihe a bleibt je Pin frei.", "Plug the DevKit's 3V3 … 5V header into row b (other header in j, unused): row a stays free for each pin."),
+        tr("BME280 (optional): SCL→25, SDA→32, VCC/GND an die Schienen, SDO→GND (Adresse 0x76).", "BME280 (optional): SCL→25, SDA→32, VCC/GND to the rails, SDO→GND (address 0x76)."),
+        tr("USB-Erkennung (optional, gestrichelt): TC4056 IN+ → R3/R4 → GPIO35, BATT_USB_SENSE_PIN 35.", "USB detection (optional, dashed): TC4056 IN+ → R3/R4 → GPIO35, BATT_USB_SENSE_PIN 35."),
     ]
     for i, t in enumerate(steps):
         y = ly + 22 + i * 26
         s.circle(60, y - 4, 11, fill=RED, stroke="none", sw=0)
         s.text(60, y + 0.5, str(i + 1), 12, "middle", "#FFFFFF", 800)
         s.text(82, y, t, 12.5)
-    s.text(48, ly + 242, "Ohne Akku: TC4056, LiPo, Buck, R1–R4 und C1 weglassen, Board per Micro-USB versorgen, "
-                         "BATT_ENABLED 0. Das Waveshare ESP32 e-Paper Driver Board braucht kein Steckbrett.",
+    s.text(48, ly + 242, tr("Ohne Akku: TC4056, LiPo, Buck, R1–R4 und C1 weglassen, Board per Micro-USB versorgen, "
+                            "BATT_ENABLED 0. Das Waveshare ESP32 e-Paper Driver Board braucht kein Steckbrett.",
+                            "Without battery: omit TC4056, LiPo, buck, R1–R4 and C1, power the board via Micro-USB, "
+                            "BATT_ENABLED 0. The Waveshare ESP32 e-Paper Driver Board needs no breadboard."),
            12, fill=MUTED, italic=True)
     # config.h-Kasten
     kx, ky = 900, ly + 2
     s.rect(kx, ky, 490, 190, fill="#1E2230", stroke="none", sw=0, rx=8)
-    s.text(kx + 18, ky + 26, "config.h für diesen Aufbau", 12, "start", "#FFFFFF", 800)
-    s.text(kx + 18, ky + 44, "Pins weichen vom Default (Waveshare Driver Board) ab:", 10.5, "start", "#AEB3BC")
+    s.text(kx + 18, ky + 26, tr("config.h für diesen Aufbau", "config.h for this build"), 12, "start", "#FFFFFF", 800)
+    s.text(kx + 18, ky + 44, tr("Pins weichen vom Default (Waveshare Driver Board) ab:", "Pins differ from the default (Waveshare Driver Board):"), 10.5, "start", "#AEB3BC")
     for i, (nm, v, dflt) in enumerate(BB_PINS):
         y = ky + 74 + i * 22
         s.text(kx + 18, y, "#define", 12, "start", "#C792EA", mono=True)
         s.text(kx + 84, y, nm, 12, "start", "#E6E8EE", mono=True)
         s.text(kx + 250, y, str(v), 12, "start", "#F78C6C", 700, mono=True)
         s.text(kx + 282, y, f"// Default {dflt}", 12, "start", "#7F8798", mono=True)
-    s.text(kx + 18, ky + 174, "Alle übrigen Pins bleiben wie ausgeliefert.", 10.5, "start", "#AEB3BC")
+    s.text(kx + 18, ky + 174, tr("Alle übrigen Pins bleiben wie ausgeliefert.", "All other pins stay as shipped."), 10.5, "start", "#AEB3BC")
     return s.out()
 
 
+#  Ausgabedateien je Sprache: (Schaltplan, Steckbrett)
+FILES = {"de": ("schaltplan.svg", "breadboard.svg"),
+         "en": ("wiring-diagram.svg", "breadboard-en.svg")}
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    open(os.path.join(OUT, "schaltplan.svg"), "w", encoding="utf-8").write(schematic())
-    open(os.path.join(OUT, "breadboard.svg"), "w", encoding="utf-8").write(breadboard())
+    for LANG, (f_schem, f_bb) in FILES.items():
+        open(os.path.join(OUT, f_schem), "w", encoding="utf-8").write(schematic())
+        open(os.path.join(OUT, f_bb), "w", encoding="utf-8").write(breadboard())
     print("ok:", OUT)

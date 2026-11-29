@@ -1,142 +1,149 @@
-# Gehäuse für AstroOyInk (3D-Druck)
+**🇬🇧 English** · [🇩🇪 Deutsch](README.de.md)
 
-Zwei Gehäuse für dieselbe Elektronik – parametrisch in OpenSCAD, fertige STLs
-liegen in [`stl/`](stl/). Beide kommen **ohne Kleber** aus: Rastnasen,
-Niederhalter-Rippen, Presspassung und Schrauben.
+# Enclosures for AstroOyInk (3D printing)
 
-> **Status:** Das Tischgehäuse ist in der aktuellen, kompakten Version gedruckt
-> und im Einsatz getestet – es funktioniert. (Beim ersten Probedruck stieß die
-> BME-Kammer noch auf den Zentrierrand der Bodenplatte, siehe
-> [Kollisionsprüfung](#kollisionsprüfung).) Beim Wandgehäuse passte nach dem
-> ersten Druck der Rahmen; der Deckel wurde überarbeitet (Ladeelektronik nach
-> links, BME-Kammer niedriger mit Kabeldurchlass, USB-C-Wand ausgespart) – dafür
-> ist auch der Rahmen neu zu drucken (USB-Loch an neuer Stelle).
-> Passungen ggf. über `tol` in `common.scad` anpassen.
+Two enclosures for the same electronics — parametric in OpenSCAD, ready-made STLs
+are in [`stl/`](stl/). Both work **without glue**: snap-fit latches,
+hold-down ribs, press fits and screws.
 
-## Tischgehäuse
+> **Note:** The drawings and renderings below (hero images, cross-sections,
+> drilling template) are labeled in German. File names and OpenSCAD parameters
+> are German as well (`tisch` = desk, `wand` = wall, `sockel` = base,
+> `boden` = base plate, `rahmen` = frame, `deckel` = back cover).
 
-![Tischgehäuse](../../docs/images/gehaeuse_tisch_hero.png)
+> **Status:** The desk enclosure has been printed in its current, compact version
+> and tested in use — it works. (In the first test print the BME chamber still
+> hit the centering rim of the base plate, see
+> [Collision check](#collision-check).) For the wall enclosure, the frame fit after
+> the first print; the back cover has been reworked (charging electronics moved to
+> the left, lower BME chamber with a cable pass-through, USB-C wall recessed) — this
+> also means the frame has to be reprinted (USB opening in a new position).
+> Adjust the fits via `tol` in `common.scad` if needed.
 
-Flacher Sockel mit der kompletten Elektronik. Das Glas steckt nur unten in
-einem um **15°** geneigten Schlitz, oben ist alles frei. Der Schlitz ist genau
-so tief wie der inaktive untere Rand des Panels (9,3 mm) – sichtbar bleibt nur
-die aktive Fläche.
+## Desk enclosure
 
-![Schnittzeichnung Tischgehäuse](../../docs/images/gehaeuse_tisch_schnitt.svg)
+![Desk enclosure](../../docs/images/gehaeuse_tisch_hero.png)
 
-| | |
-|---|---|
-| Außenmaß | 184 × 68 × 21,4 mm (ohne Display) |
-| Druckteile | `tisch_sockel.stl` (Oberseite aufs Bett), `tisch_boden.stl` (flach) |
-| Anschluss | 1 × USB-C (Laden) hinten |
-| BME280 | eigene Kammer hinten rechts, Schlitze in Rückwand, rechter Seitenwand und Boden |
-| Beschriftung | Unterseite der Bodenplatte, 0,6 mm vertieft: Projektname, Version (`version` in `gehaeuse_tisch.scad`), Autor, Community, Lizenz |
+A flat base holding all the electronics. The glass panel only sits in a slot at
+the bottom, tilted back by **15°**; everything above is free. The slot is exactly
+as deep as the inactive bottom border of the panel (9.3 mm) — only the active
+area remains visible.
 
-## Wandgehäuse
-
-![Wandgehäuse](../../docs/images/gehaeuse_wand_hero.png)
-
-Flach wie ein Bilderrahmen. Das Glas liegt vorne an der 2-mm-Blende an, Rippen
-am Rückdeckel drücken von hinten auf den inaktiven Rand. Die Elektronik sitzt
-komplett auf dem Deckel.
-
-![Schnittzeichnung Wandgehäuse](../../docs/images/gehaeuse_wand_schnitt.svg)
+![Cross-section of the desk enclosure](../../docs/images/gehaeuse_tisch_schnitt.svg)
 
 | | |
 |---|---|
-| Außenmaß | 180,8 × 133,8 × 23,5 mm |
-| Druckteile | `wand_rahmen.stl` (Sichtseite aufs Bett), `wand_deckel.stl` (Außenseite aufs Bett) |
-| Anschluss | 1 × USB-C (Laden) an der Unterkante links, Wand vor der Buchse außen auf 1 mm ausgespart |
-| Aufhängung | 2 Schlüssellöcher, Abstand 100 mm, 15 mm unter der Oberkante (Schraube mit Kopf ≤ 9 mm) |
-| Probestücke | `probe_wand_rahmen.stl` + `probe_wand_deckel.stl` – Ecke unten links (75 × 45 mm: BME-Kammer, TC4056-Tasche, Buck, USB-C), gleiche Druckorientierung, ca. 1 h statt 8 h |
-| Bohrschablone | [`bohrschablone_wand.pdf`](bohrschablone_wand.pdf) – A4, mit 100 % drucken, Kontrollstrecke nachmessen |
-| BME280 | eigene Kammer unten links, 5 Schlitze unten, 3 an der linken Seite, Kabeldurchlass Richtung ESP32 |
-| Ladeelektronik | links auf der ESP-Seite: TC4056 in einer Tasche mit Anschlag rechts neben der BME-Kammer, Buck darüber |
+| Outer dimensions | 184 × 68 × 21.4 mm (without display) |
+| Printed parts | `tisch_sockel.stl` (top face on the bed), `tisch_boden.stl` (flat) |
+| Connector | 1 × USB-C (charging) at the back |
+| BME280 | separate chamber at the back right, vents in the back wall, right side wall and bottom |
+| Label | underside of the base plate, engraved 0.6 mm deep: project name, version (`version` in `gehaeuse_tisch.scad`), author, community, license |
 
-## Teileliste
+## Wall enclosure
 
-| Teil | Tisch | Wand | Hinweis |
+![Wall enclosure](../../docs/images/gehaeuse_wand_hero.png)
+
+Flat like a picture frame. The glass rests against the 2 mm bezel at the front, ribs
+on the back cover press on the inactive border from behind. All the electronics
+sit on the back cover.
+
+![Cross-section of the wall enclosure](../../docs/images/gehaeuse_wand_schnitt.svg)
+
+| | |
+|---|---|
+| Outer dimensions | 180.8 × 133.8 × 23.5 mm |
+| Printed parts | `wand_rahmen.stl` (visible side on the bed), `wand_deckel.stl` (outer side on the bed) |
+| Connector | 1 × USB-C (charging) on the bottom edge, left; wall in front of the socket thinned to 1 mm from the outside |
+| Mounting | 2 keyhole slots, 100 mm apart, 15 mm below the top edge (screw head ≤ 9 mm) |
+| Test pieces | `probe_wand_rahmen.stl` + `probe_wand_deckel.stl` — bottom-left corner (75 × 45 mm: BME chamber, TC4056 pocket, buck, USB-C), same print orientation, approx. 1 h instead of 8 h |
+| Drilling template | [`bohrschablone_wand.pdf`](bohrschablone_wand.pdf) — A4, print at 100 %, measure the reference line |
+| BME280 | separate chamber at the bottom left, 5 vents at the bottom, 3 on the left side, cable pass-through towards the ESP32 |
+| Charging electronics | on the left, on the ESP side: TC4056 in a pocket with an end stop to the right of the BME chamber, buck above it |
+
+## Parts list
+
+| Part | Desk | Wall | Note |
 |---|---|---|---|
-| M3 × 8 Senkkopf, selbstschneidend | 4 | 4 | Bodenplatte bzw. Deckel |
-| M2,5 × 6, selbstschneidend | 4 | 4 | FPC-Adapterplatine |
-| FPC-Verlängerung 24-pol. + Flachbandkabel | 1 | 1 | Adapter 32 × 18 mm, Kabel 100–200 mm |
-| Gummifüße Ø 10 mm | 4 | – | in die Mulden der Bodenplatte |
+| M3 × 8 countersunk, self-tapping | 4 | 4 | base plate or back cover |
+| M2.5 × 6, self-tapping | 4 | 4 | FPC adapter board |
+| FPC extension, 24-pin + flat ribbon cable | 1 | 1 | adapter 32 × 18 mm, cable 100–200 mm |
+| Rubber feet Ø 10 mm | 4 | – | in the recesses of the base plate |
 
-Elektronik wie im [Schaltplan](../../docs/images/schaltplan.svg): Waveshare ESP32
-e-Paper Driver Board Rev 3, Waveshare 7,5″ V3 (B/W/R), LiPo EEMB LP104567,
-TC4056 USB-C, TPS62827-Buck, BME280.
+Electronics as in the [wiring diagram](../../docs/images/wiring-diagram.svg): Waveshare ESP32
+e-Paper Driver Board Rev 3, Waveshare 7.5″ V3 (B/W/R), LiPo EEMB LP104567,
+TC4056 USB-C, TPS62827 buck, BME280.
 
-### Nachgemessene Maße (`common.scad`)
+### Measured dimensions (`common.scad`)
 
-| Bauteil | Maß | Besonderheit |
+| Component | Size | Notes |
 |---|---|---|
-| Driver Board Rev 3 | 48,3 × 29,5, 14 hoch | Stiftleisten 9 mm nach unten (bleiben dran), USB-C mittig an der Schmalseite |
-| Panel-Flexkabel | 15 breit, 25 lang | mittig |
-| FPC-Adapter | 32 × 18 × 4 | Löcher Ø 3, Abstand 25 × 11 |
-| LiPo | 68 × 46 × 10 | JST-Kabel an der Schmalseite |
-| TC4056 | 30 × 12, USB-C 4 hoch | Pads gegenüber der Buchse |
-| Buck | 10 × 12 × 3 | direkt angelötet |
-| BME280 | 13 × 11 | 4 Pins an der Schmalseite |
+| Driver Board Rev 3 | 48.3 × 29.5, 14 high | pin headers protrude 9 mm downwards (left in place), USB-C centered on the short side |
+| Panel flex cable | 15 wide, 25 long | centered |
+| FPC adapter | 32 × 18 × 4 | holes Ø 3, spacing 25 × 11 |
+| LiPo | 68 × 46 × 10 | JST cable on the short side |
+| TC4056 | 30 × 12, USB-C 4 high | pads opposite the socket |
+| Buck | 10 × 12 × 3 | soldered directly |
+| BME280 | 13 × 11 | 4 pins on the short side |
 
-## Drucken
+## Printing
 
-- PETG oder PLA, 0,2 mm Schichthöhe, 3 Wände, 20 % Infill.
-- Keine Stützen nötig. Beim Tischsockel liegt die Oberseite auf dem Bett, der
-  Schlitz zeigt also nach unten – die Einführfase sorgt für eine saubere Kante.
-- Alle Teile passen auf ein 250 × 210 mm Bett.
+- PETG or PLA, 0.2 mm layer height, 3 walls, 20 % infill.
+- No supports needed. The desk base is printed with its top face on the bed, so
+  the slot faces down — the lead-in chamfer ensures a clean edge.
+- All parts fit on a 250 × 210 mm bed.
 
-## Zusammenbau
+## Assembly
 
-**Tisch**
-1. Elektronik auf der Bodenplatte einsetzen: Akku links in die Mulde, TC4056
-   und Buck in die Rastrahmen klicken, Driver Board rechts vorne auf die Stege,
-   FPC-Adapter mittig mit 4 × M2,5 verschrauben, BME280 in den Halter in der
-   Kammer hinten rechts stecken (die Kammerwände sind Teil der Bodenplatte,
-   die Sensorleitungen laufen unten durch die linke Kammerwand).
-2. Flachbandkabel vom Adapter zum Board stecken, Rest flach zwischen Adapter und Board falten.
-3. Sockel aufsetzen, Panel-Flexkabel durch den Schlitzdurchlass zum Adapter
-   führen und einstecken, Bodenplatte mit 4 × M3 von unten verschrauben.
-4. Glas in den Schlitz stellen – es liegt auf den beiden Auflagen neben dem Kabel.
+**Desk**
+1. Place the electronics on the base plate: battery on the left into the recess, click
+   the TC4056 and buck into their snap frames, driver board at the front right onto the
+   standoffs, screw the FPC adapter in the middle with 4 × M2.5, plug the BME280 into the
+   holder in the back-right chamber (the chamber walls are part of the base plate,
+   the sensor wires run through the bottom of the left chamber wall).
+2. Connect the ribbon cable from the adapter to the board, fold the excess flat between adapter and board.
+3. Put the base on, route the panel flex cable through the slot opening to the adapter
+   and plug it in, screw the base plate on from below with 4 × M3.
+4. Stand the glass in the slot — it rests on the two supports next to the cable.
 
-**Wand**
-1. Glas mit der Sichtseite nach unten in den Rahmen legen, Flexkabel nach unten.
-2. Elektronik auf dem Deckel einsetzen: Akku rechts in die Mulde, Driver Board
-   oben links auf die Stege, TC4056 mit der Buchse nach unten in die Tasche
-   schieben bis an den Anschlag und einrasten, Buck darüber in den Rastrahmen,
-   FPC-Adapter mit 4 × M2,5, BME280 in den Halter der Kammer unten links
-   (Sensorkabel durch den Durchlass oben rechts in der Kammerwand).
-   Panel-Flexkabel am Adapter einstecken.
-3. Deckel aufsetzen – die Rippen drücken das Glas an die Blende – und mit 4 × M3 verschrauben.
-4. [Bohrschablone](bohrschablone_wand.pdf) in Originalgröße drucken, mit der
-   Wasserwaage ausrichten und die zwei Punkte bohren. Rund- oder Linsenkopfschrauben
-   (Schaft 3,5–4 mm) so eindrehen, dass der Kopf ca. 3 mm vor der Wand steht,
-   Gerät mit den runden Öffnungen über die Köpfe hängen und nach unten rutschen lassen.
-   Neu erzeugen: `python3 tools/make_bohrschablone.py`.
+**Wall**
+1. Place the glass face down into the frame, flex cable pointing down.
+2. Place the electronics on the back cover: battery on the right into the recess, driver board
+   at the top left onto the standoffs, slide the TC4056 socket-first (downwards) into the pocket
+   up to the end stop until it clicks in, buck above it into its snap frame,
+   FPC adapter with 4 × M2.5, BME280 into the holder of the bottom-left chamber
+   (sensor cable through the pass-through at the top right of the chamber wall).
+   Plug the panel flex cable into the adapter.
+3. Put the back cover on — the ribs press the glass against the bezel — and screw it down with 4 × M3.
+4. Print the [drilling template](bohrschablone_wand.pdf) at actual size, align it with a
+   spirit level and drill the two points. Drive in round-head or pan-head screws
+   (shank 3.5–4 mm) so that the head sticks out about 3 mm from the wall, hang the device
+   with the round openings over the heads and let it slide down.
+   Regenerate: `python3 tools/make_bohrschablone.py`.
 
-Zum Flashen per Kabel die Bodenplatte bzw. den Deckel abnehmen; im Alltag reicht OTA.
+For flashing via cable, remove the base plate or back cover; for everyday use, OTA is enough.
 
-## Kollisionsprüfung
-
-```bash
-hardware/gehaeuse/pruefe_kollision.sh        # Tisch
-hardware/gehaeuse/pruefe_kollision.sh wand   # Wand
-```
-
-Schneidet jedes Paar aus Druckteilen (Sockel/Bodenplatte bzw. Rahmen/Deckel),
-Display und Elektronik miteinander (`teil="kollision"` in der jeweiligen `.scad`). Reine
-Flächenkontakte (Platine liegt auf Steg) sind erlaubt, jedes echte Volumen wird
-mit Lage gemeldet. Nach jeder Änderung an Maßen oder Bauteillage laufen lassen,
-bevor gedruckt wird.
-
-## Anpassen und neu erzeugen
-
-Die wichtigsten Parameter stehen oben in den `.scad`-Dateien, z. B. `neigung`
-(Tisch), `tol` (Passungen, `common.scad`), Wandstärken und die Lage der Bauteile.
+## Collision check
 
 ```bash
-hardware/gehaeuse/export_stl.sh                  # alle STLs nach hardware/gehaeuse/stl/
-python3 tools/make_gehaeuse_mockups.py tisch wand  # Hero-Bilder und Schnittzeichnungen
+hardware/gehaeuse/pruefe_kollision.sh        # desk
+hardware/gehaeuse/pruefe_kollision.sh wand   # wall
 ```
 
-Beides braucht OpenSCAD (Pfad per `OPENSCAD`, Standard: `OpenSCAD-2021.01.app`),
-die Mockups zusätzlich Python mit PIL und numpy.
+Intersects every pair of printed parts (base/base plate or frame/back cover),
+display and electronics with each other (`teil="kollision"` in the respective `.scad`). Pure
+surface contacts (board resting on a standoff) are allowed; any real overlapping volume is
+reported with its position. Run it after every change to dimensions or component placement,
+before printing.
+
+## Customizing and regenerating
+
+The most important parameters are at the top of the `.scad` files, e.g. `neigung`
+(tilt, desk), `tol` (fits, `common.scad`), wall thicknesses and the component positions.
+
+```bash
+hardware/gehaeuse/export_stl.sh                  # all STLs to hardware/gehaeuse/stl/
+python3 tools/make_gehaeuse_mockups.py tisch wand  # hero images and cross-sections
+```
+
+Both require OpenSCAD (path via `OPENSCAD`, default: `OpenSCAD-2021.01.app`),
+the mockups additionally Python with PIL and numpy.

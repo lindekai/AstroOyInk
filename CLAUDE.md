@@ -155,10 +155,10 @@ AstroOyInk/
 │                                  # schaltplan.svg, breadboard.svg
 │                                  # (display_*_preview.png aus tools/preview)
 │
-├── README.md
-├── INSTALL.md
-├── CHANGELOG.md
-├── CONTRIBUTING.md
+├── README.md / README.de.md       # Englisch = Hauptsprache, Deutsch als .de.md
+├── INSTALL.md / INSTALL.de.md
+├── CHANGELOG.md                   # nur Deutsch
+├── CONTRIBUTING.md / CONTRIBUTING.de.md
 └── CLAUDE.md                      # diese Datei
 ```
 
@@ -253,6 +253,13 @@ Penalty: Wind > 25 km/h ODER humidity > 90 % → eine Stufe schlechter
 
 - **Sprache:** alle Kommentare und Variablennamen auf Deutsch sind ok,
   Code-Identifier (Funktions-/Typnamen) in Englisch.
+- **Zweisprachige Doku:** `X.md` ist Englisch (Hauptsprache), `X.de.md`
+  Deutsch, oben in jeder Datei ein Sprachumschalter. Jede Doku-Aenderung in
+  **beiden** Dateien nachziehen. Grafik-Generatoren (`make_readme_svgs.py`,
+  `make_wiring_svgs.py`) erzeugen beide Sprachen (`tr(de, en)`); englische
+  Dateien: `hero-en-*`, `modes-en-*`, `wiring-diagram.svg`, `breadboard-en.svg`,
+  `display_*_preview_en.png` (`build_preview.sh --lang en --time 1795366800`).
+  Gehaeuse-Grafiken sind vorerst nur deutsch (brauchen OpenSCAD).
 - **Zweisprachig (DE/EN):** Display-Texte nie direkt in `display_base.cpp`
   & Co. schreiben, sondern als `T_*`-Makro in `src/common/lang.h` — in
   **beiden** Bloecken. Layout immer mit `build_preview.sh --lang en` pruefen
