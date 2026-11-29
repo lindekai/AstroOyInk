@@ -259,7 +259,10 @@ Penalty: Wind > 25 km/h ODER humidity > 90 % → eine Stufe schlechter
   `make_wiring_svgs.py`) erzeugen beide Sprachen (`tr(de, en)`); englische
   Dateien: `hero-en-*`, `modes-en-*`, `wiring-diagram.svg`, `breadboard-en.svg`,
   `display_*_preview_en.png` (`build_preview.sh --lang en --time 1795366800`).
-  Gehaeuse-Grafiken sind vorerst nur deutsch (brauchen OpenSCAD).
+  Gehaeuse-Heros: `make_gehaeuse_mockups.py tisch wand --lang en` →
+  `gehaeuse_*_hero_en.png`; Schnittzeichnungen und Bohrschablone nur deutsch.
+  OpenSCAD: Homebrew-Cask `openscad` ist gesperrt, `openscad@snapshot` nehmen
+  (`OPENSCAD=/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD`).
 - **Zweisprachig (DE/EN):** Display-Texte nie direkt in `display_base.cpp`
   & Co. schreiben, sondern als `T_*`-Makro in `src/common/lang.h` — in
   **beiden** Bloecken. Layout immer mit `build_preview.sh --lang en` pruefen

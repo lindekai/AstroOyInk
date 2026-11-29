@@ -6,8 +6,8 @@ Two enclosures for the same electronics — parametric in OpenSCAD, ready-made S
 are in [`stl/`](stl/). Both work **without glue**: snap-fit latches,
 hold-down ribs, press fits and screws.
 
-> **Note:** The drawings and renderings below (hero images, cross-sections,
-> drilling template) are labeled in German. File names and OpenSCAD parameters
+> **Note:** The cross-section drawings and the drilling template are labeled
+> in German. File names and OpenSCAD parameters
 > are German as well (`tisch` = desk, `wand` = wall, `sockel` = base,
 > `boden` = base plate, `rahmen` = frame, `deckel` = back cover).
 
@@ -22,7 +22,7 @@ hold-down ribs, press fits and screws.
 
 ## Desk enclosure
 
-![Desk enclosure](../../docs/images/gehaeuse_tisch_hero.png)
+![Desk enclosure](../../docs/images/gehaeuse_tisch_hero_en.png)
 
 A flat base holding all the electronics. The glass panel only sits in a slot at
 the bottom, tilted back by **15°**; everything above is free. The slot is exactly
@@ -41,7 +41,7 @@ area remains visible.
 
 ## Wall enclosure
 
-![Wall enclosure](../../docs/images/gehaeuse_wand_hero.png)
+![Wall enclosure](../../docs/images/gehaeuse_wand_hero_en.png)
 
 Flat like a picture frame. The glass rests against the 2 mm bezel at the front, ribs
 on the back cover press on the inactive border from behind. All the electronics

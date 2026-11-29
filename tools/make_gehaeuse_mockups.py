@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Mockups fuer die 3D-Druck-Gehaeuse (hardware/gehaeuse/*.scad).
 
-Aufruf:  python3 tools/make_gehaeuse_mockups.py [tisch] [wand]
+Aufruf:  python3 tools/make_gehaeuse_mockups.py [tisch] [wand] [--lang en] [--obj DIR]
 Ausgabe: docs/images/gehaeuse_<name>_hero.png   (Rendering mit Display-Inhalt)
          docs/images/gehaeuse_<name>_schnitt.svg (Schnittzeichnung)
+         --lang en: docs/images/gehaeuse_<name>_hero_en.png (englisches Display
+                    und englische Texte; Schnittzeichnungen bleiben deutsch)
+         --obj DIR: zusaetzlich das freigestellte Gehaeuse als RGBA-PNG
+                    (DIR/gehaeuse_<name>[_en]_obj.png, z. B. fuer Videos)
 
 Benoetigt OpenSCAD (Pfad per Umgebungsvariable OPENSCAD) sowie PIL + numpy.
 Alle Geometrie kommt aus den .scad-Dateien; die Schnitte sind echte
@@ -64,7 +68,8 @@ def render(scadfile, camera, size, defs):
 
 
 def hero(scadfile, camera, content_png, out_png, title, subtitle, chips, size=(1600, 1000), zoom=2,
-         box=(600, 150, 1540, 900), schatten="boden", bg="#F4F5F8"):
+         box=(600, 150, 1540, 900), schatten="boden", bg="#F4F5F8",
+         note="Mockup – Elektronik nachgemessen, Display nach Datenblatt", obj_out=None):
     rs = (size[0] * zoom, size[1] * zoom)
     base = render(scadfile, camera, rs, {"teil": "ansicht"})
     mask = render(scadfile, camera, rs, {"teil": "ansicht", "aa_maske": True})
@@ -93,6 +98,9 @@ def hero(scadfile, camera, content_png, out_png, title, subtitle, chips, size=(1
     obj = obj.convert("RGBA")
     obj.putalpha(Image.fromarray(alpha))
     obj = obj.crop(obj.getbbox())
+    if obj_out:
+        obj.save(obj_out, optimize=True)
+        print("ok:", obj_out)
     bx0, by0, bx1, by1 = box
     f = min((bx1 - bx0) / obj.width, (by1 - by0) / obj.height)
     obj = obj.resize((int(obj.width * f), int(obj.height * f)), Image.LANCZOS)
@@ -135,7 +143,7 @@ def hero(scadfile, camera, content_png, out_png, title, subtitle, chips, size=(1
         dr.rounded_rectangle([82, y, 82 + w + 28, y + 36], radius=18, fill="#FFFFFF", outline="#D3D8E4", width=2)
         dr.text((96, y + 7), chip, font=f, fill="#27304A")
         y += 50
-    dr.text((W - 70, H - 46), "Mockup – Elektronik nachgemessen, Display nach Datenblatt", font=font(18),
+    dr.text((W - 70, H - 46), note, font=font(18),
             fill="#8A93A8", anchor="ra")
     canvas.save(out_png, optimize=True)
     print("ok:", out_png)
@@ -417,13 +425,30 @@ def tisch_schnitt(out):
     print("ok:", out)
 
 
-def tisch():
+NOTE_EN = "Mockup – electronics measured, display per datasheet"
+
+
+def obj_path(name, lang):
+    return os.path.join(OBJ_DIR, f"gehaeuse_{name}{'_en' if lang == 'en' else ''}_obj.png") if OBJ_DIR else None
+
+
+def tisch(lang="de"):
+    if lang == "en":
+        hero("gehaeuse_tisch.scad", "92,25,50,68,0,24,410",
+             os.path.join(IMG, "display_weather_preview_en.png"),
+             os.path.join(IMG, "gehaeuse_tisch_hero_en.png"),
+             "Desk stand",
+             ["The display stands free, held only", "along its bottom edge – the electronics", "disappear into the base."],
+             ["15° tilt", "battery in the base", "BME280 vent chamber", "no glue needed", "184 × 68 × 21 mm"],
+             note=NOTE_EN, obj_out=obj_path("tisch", lang))
+        return
     hero("gehaeuse_tisch.scad", "92,25,50,68,0,24,410",
          os.path.join(IMG, "display_weather_preview.png"),
          os.path.join(IMG, "gehaeuse_tisch_hero.png"),
          "Tischgehäuse",
          ["Das Display steht frei und ist nur", "unten eingefasst – die Elektronik", "verschwindet im Sockel."],
-         ["15° Neigung", "Akku im Sockel", "BME280-Lüftungskammer", "ohne Kleber montiert", "184 × 68 × 21 mm"])
+         ["15° Neigung", "Akku im Sockel", "BME280-Lüftungskammer", "ohne Kleber montiert", "184 × 68 × 21 mm"],
+         obj_out=obj_path("tisch", lang))
     tisch_schnitt(os.path.join(IMG, "gehaeuse_tisch_schnitt.svg"))
 
 
@@ -543,21 +568,40 @@ def wand_schnitt(out):
     print("ok:", out)
 
 
-def wand():
+def wand(lang="de"):
+    if lang == "en":
+        hero("gehaeuse_wand.scad", "90,0,67,86,0,160,480",
+             os.path.join(IMG, "display_session_preview_en.png"),
+             os.path.join(IMG, "gehaeuse_wand_hero_en.png"),
+             "Wall frame",
+             ["Flat as a picture frame – slim", "bezel, electronics and battery", "hidden in the back."],
+             ["keyhole slots", "battery in the frame", "BME280 vent chamber", "no glue needed",
+              "181 × 134 × 24 mm"], schatten="wand", bg="#EEEDE9",
+             note=NOTE_EN, obj_out=obj_path("wand", lang))
+        return
     hero("gehaeuse_wand.scad", "90,0,67,86,0,160,480",
          os.path.join(IMG, "display_session_preview.png"),
          os.path.join(IMG, "gehaeuse_wand_hero.png"),
          "Wandgehäuse",
          ["Flach wie ein Bilderrahmen – schmale", "Blende, Elektronik und Akku", "unsichtbar im Rücken."],
          ["Schlüssellöcher", "Akku im Rahmen", "BME280-Lüftungskammer", "ohne Kleber montiert",
-          "181 × 134 × 24 mm"], schatten="wand", bg="#EEEDE9")
+          "181 × 134 × 24 mm"], schatten="wand", bg="#EEEDE9", obj_out=obj_path("wand", lang))
     wand_schnitt(os.path.join(IMG, "gehaeuse_wand_schnitt.svg"))
 
 
 
+OBJ_DIR = None
+
 if __name__ == "__main__":
-    wahl = sys.argv[1:] or ["tisch"]
+    args = sys.argv[1:]
+    lang = "de"
+    if "--lang" in args:
+        i = args.index("--lang"); lang = args[i + 1]; del args[i:i + 2]
+    if "--obj" in args:
+        i = args.index("--obj"); OBJ_DIR = args[i + 1]; del args[i:i + 2]
+        os.makedirs(OBJ_DIR, exist_ok=True)
+    wahl = args or ["tisch"]
     if "tisch" in wahl:
-        tisch()
+        tisch(lang)
     if "wand" in wahl:
-        wand()
+        wand(lang)

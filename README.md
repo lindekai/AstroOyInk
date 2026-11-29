@@ -259,7 +259,7 @@ without glue. Ready-made STLs, parts list, printing and assembly notes are in
 ### Desk enclosure
 
 <p align="center">
-  <img src="docs/images/gehaeuse_tisch_hero.png" alt="Desk enclosure: the display stands free, held only at the bottom in a slot tilted by 15°, the electronics sit in the flat base" width="85%">
+  <img src="docs/images/gehaeuse_tisch_hero_en.png" alt="Desk enclosure: the display stands free, held only at the bottom in a slot tilted by 15°, the electronics sit in the flat base" width="85%">
 </p>
 
 The glass panel sits only in a slot at the bottom tilted by 15°; the top is
@@ -270,7 +270,7 @@ into the 21 mm flat base; the only connector is the USB-C charging port at the b
 ### Wall enclosure
 
 <p align="center">
-  <img src="docs/images/gehaeuse_wand_hero.png" alt="Wall enclosure: flat frame with a narrow bezel, showing the SESSION view" width="85%">
+  <img src="docs/images/gehaeuse_wand_hero_en.png" alt="Wall enclosure: flat frame with a narrow bezel, showing the SESSION view" width="85%">
 </p>
 
 As flat as a picture frame (181 × 134 × 24 mm), hung on two keyhole slots.
