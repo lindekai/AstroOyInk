@@ -25,3 +25,6 @@ tools/preview/out/
 
 # Slicer-Projekte (lokal, nicht ins Repo)
 *.3mf
+
+# Promo-Ausgabe (tools/promo/build_promo.sh)
+tools/promo/out/

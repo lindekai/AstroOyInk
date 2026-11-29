@@ -5,6 +5,17 @@ Alle relevanten Änderungen am Projekt.
 ## [Unreleased]
 
 ### Hinzugefügt
+- 🇬🇧 **Doku zweisprachig** — `README.md`, `INSTALL.md`, `CONTRIBUTING.md` und
+  `hardware/gehaeuse/README.md` sind jetzt Englisch (Hauptsprache), die
+  deutschen Fassungen liegen als `*.de.md` daneben, oben jeweils ein
+  Sprachumschalter. Englische Grafiken: `hero-en-*`, `modes-en-*`,
+  `wiring-diagram.svg`, `breadboard-en.svg`, `display_*_preview_en.png`,
+  `gehaeuse_*_hero_en.png` (`make_gehaeuse_mockups.py --lang en`). Die
+  deutschen Grafiken bleiben byte-identisch. CHANGELOG bleibt Deutsch.
+- 📣 **Promo-Material** `tools/promo/build_promo.sh` — Instagram-Reel
+  (1080×1920, 28 s) und Story-Serie (5 Bilder) aus den echten
+  Projektgrafiken: E-Ink-Refresh, Kamerafahrten über beide Modi, beide
+  Gehäuse, Steckbrett-Aufbau, GitHub-Link.
 - 🌍 **Display-Sprache Deutsch/Englisch** — `#define DISPLAY_LANG LANG_EN` in
   `config.h` stellt alle Display-Texte, Wochentage, Datum („Sun 29 Nov“),
   Mondphasen, Himmelsrichtungen und die Felder im Captive Portal auf Englisch.

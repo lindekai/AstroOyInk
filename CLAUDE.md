@@ -138,6 +138,7 @@ AstroOyInk/
 │   │                              # von Hand gespiegelt – bei Pinaenderung neu erzeugen)
 │   ├── make_bohrschablone.py      # A4-PDF 1:1 fuers Wandgehaeuse (Masse von Hand aus
 │   │                              # gehaeuse_wand.scad gespiegelt – bei Aenderung neu erzeugen)
+│   ├── promo/                     # Instagram-Reel + Story (build_promo.sh → out/)
 │   └── preview/                   # Pixelgenaue Host-Vorschau des Displays
 │       ├── build_preview.sh       # → tools/preview/out/*.png
 │       ├── preview_main.cpp       # Beispieldaten fuer alle Ansichten

@@ -32,6 +32,10 @@ Datum: 2026-11-29 · Status: freigegeben
 - GitHub-Beschreibung + Topics: Vorschlag, Setzen erst nach OK.
 - CLAUDE.md: Konvention "Doku immer in beiden Sprachen pflegen".
 
-## 4. Video
-- Vollstaendig generiert (kein Kameramaterial), 9:16, 1080×1920, 20–30 s, ffmpeg.
-- Details werden nach Schritt 3 abgestimmt.
+## 4. Video + Story (umgesetzt)
+- Vollstaendig generiert (kein Kameramaterial), 9:16, 1080×1920, 28 s, stumm
+  (Musik in Instagram), Texte Englisch, Story "Tag → Nacht".
+- Reel: E-Ink-Refresh-Hook → WEATHER-Zooms → Refresh auf SESSION → Tisch- und
+  Wandgehaeuse → Steckbrett → Logo/GitHub. Story: 5 Bilder mit Sticker-Platz.
+- Reproduzierbar mit `tools/promo/build_promo.sh`; Beschreibung EN + DE mit
+  5 Hashtags.
