@@ -93,6 +93,8 @@ AstroOyInk/
 │   │   ├── time_utils.h/.cpp      # NTP via configTzTime, ISO-Parser
 │   │   ├── astro_logic.h/.cpp     # Cloud-Score, Nachtfenster, Verdict
 │   │   ├── moon_calc.h/.cpp       # Meeus-Mondberechnung
+│   │   ├── lang.h                 # Alle Display-Texte DE/EN (T_*-Makros),
+│   │   │                          # Auswahl per DISPLAY_LANG in config.h
 │   │   ├── battery.h/.cpp         # LiPo-Ladestand (ADC + Lookup-Tabelle)
 │   │   ├── app_config.h/.cpp      # NVS-Konfiguration (Preferences)
 │   │   ├── ota_updater.h/.cpp     # ArduinoOTA-Fenster nach WLAN-Connect
@@ -124,6 +126,7 @@ AstroOyInk/
 │   ├── test_moon.cpp
 │   ├── test_scan_window.cpp
 │   ├── test_nina_sequence.cpp     # braucht ArduinoJson (ARDUINOJSON_DIR)
+│   ├── test_lang.cpp              # lang.h vollstaendig in DE + EN
 │   ├── fixtures/                  # echte sequence/state-Antworten
 │   ├── Arduino.h                  # Stub fuer Host-Kompilierung
 │   └── build_and_run.sh
@@ -250,6 +253,11 @@ Penalty: Wind > 25 km/h ODER humidity > 90 % → eine Stufe schlechter
 
 - **Sprache:** alle Kommentare und Variablennamen auf Deutsch sind ok,
   Code-Identifier (Funktions-/Typnamen) in Englisch.
+- **Zweisprachig (DE/EN):** Display-Texte nie direkt in `display_base.cpp`
+  & Co. schreiben, sondern als `T_*`-Makro in `src/common/lang.h` — in
+  **beiden** Bloecken. Layout immer mit `build_preview.sh --lang en` pruefen
+  (englische Woerter sind oft laenger). Datenmodule (`*_api`, `nina_sequence`)
+  bleiben sprachneutral, uebersetzt wird erst im Display.
 - **Umlaute im Code:** Vermeiden — die Standard-GFX-Fonts haben kein
   ä/ö/ü/ß. Statt „für" → „fuer". In Markdown-Doku können Umlaute bleiben.
 - **Style:** 2 Leerzeichen Einrückung, K&R-Klammern, snake_case für

@@ -5,6 +5,12 @@ Alle relevanten Änderungen am Projekt.
 ## [Unreleased]
 
 ### Hinzugefügt
+- 🌍 **Display-Sprache Deutsch/Englisch** — `#define DISPLAY_LANG LANG_EN` in
+  `config.h` stellt alle Display-Texte, Wochentage, Datum („Sun 29 Nov“),
+  Mondphasen, Himmelsrichtungen und die Felder im Captive Portal auf Englisch.
+  Standard bleibt Deutsch (pixelidentisch zum bisherigen Stand). Texte zentral
+  in `src/common/lang.h`, Vorschau mit `build_preview.sh --lang en`,
+  Host-Test `tests/test_lang.cpp` prüft beide Sprachen.
 - 📐 **Bohrschablone fürs Wandgehäuse** (`hardware/gehaeuse/bohrschablone_wand.pdf`,
   A4, 1:1): Gehäuseumriss, beide Bohrpunkte (100 mm Abstand, 15 mm unter der
   Oberkante), Wasserwaagen-Linie, Kontrollstrecke für den Druckmaßstab und

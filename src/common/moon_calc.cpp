@@ -6,6 +6,7 @@
 // =====================================================================
 #include "moon_calc.h"
 #include <math.h>
+#include "lang.h"
 
 static const double DEG = M_PI / 180.0;
 
@@ -69,15 +70,15 @@ static double gmstDeg(double JD) {
 
 // --- Phasen-Name -------------------------------------------------------
 static const char* nameForPhase(double p) {
-  if      (p < 0.03) return "Neumond";
-  else if (p < 0.22) return "Zun. Sichel";
-  else if (p < 0.28) return "1. Viertel";
-  else if (p < 0.47) return "Zun. Mond";
-  else if (p < 0.53) return "Vollmond";
-  else if (p < 0.72) return "Abn. Mond";
-  else if (p < 0.78) return "L. Viertel";
-  else if (p < 0.97) return "Abn. Sichel";
-  else               return "Neumond";
+  if      (p < 0.03) return T_MOON_NEW;
+  else if (p < 0.22) return T_MOON_WAX_CRES;
+  else if (p < 0.28) return T_MOON_FIRST_Q;
+  else if (p < 0.47) return T_MOON_WAX_GIB;
+  else if (p < 0.53) return T_MOON_FULL;
+  else if (p < 0.72) return T_MOON_WAN_GIB;
+  else if (p < 0.78) return T_MOON_LAST_Q;
+  else if (p < 0.97) return T_MOON_WAN_CRES;
+  else               return T_MOON_NEW;
 }
 
 // --- Hauptfunktion -----------------------------------------------------

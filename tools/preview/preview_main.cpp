@@ -15,6 +15,7 @@
 #include "../../src/common/astro_logic.h"
 #include "../../src/common/moon_calc.h"
 #include "../../src/common/time_utils.h"
+#include "../../src/common/lang.h"
 #include "../../src/rendering/display_base.h"
 
 static float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
@@ -86,7 +87,7 @@ static void buildSession(NinaData& nd) {
   nd.valid = true;
   NinaSequenceInfo& s = nd.sequence;
   s.running     = true;
-  strlcpy(s.targetName, "M42 Orionnebel", sizeof(s.targetName));
+  strlcpy(s.targetName, DISPLAY_LANG == LANG_EN ? "M42 Orion Nebula" : "M42 Orionnebel", sizeof(s.targetName));
   s.targetIndex = 0;
   s.targetTotal = 2;
   s.subsDone    = 12;
@@ -185,7 +186,7 @@ int main(int argc, char** argv) {
   // --- Fallback + Portal ---
   std::string pf = outDir + "/fallback.png";
   g_previewOut = pf.c_str();
-  renderFallback("Kein WLAN");
+  renderFallback(T_NO_WIFI);
 
   std::string pp = outDir + "/portal.png";
   g_previewOut = pp.c_str();

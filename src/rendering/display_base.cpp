@@ -33,6 +33,7 @@
 #include "display_base.h"
 #include "../../config.h"
 #include "../common/time_utils.h"
+#include "../common/lang.h"
 #include "../common/astro_logic.h"
 #include "../common/local_sensor.h"
 #include "../data_sources/seeing_api.h"
@@ -350,11 +351,7 @@ static void drawHeaderImpl(const char* locationName, time_t fetchedAt,
   // weil das Display nur beim Update neu gezeichnet wird)
   char dateBuf[16] = "--";
   time_t now = time(nullptr);
-  if (now > 1700000000) {
-    struct tm lt; localtime_r(&now, &lt);
-    snprintf(dateBuf, sizeof(dateBuf), "%s %02d.%02d.",
-             shortWeekdayDE(now), lt.tm_mday, lt.tm_mon + 1);
-  }
+  if (now > 1700000000) formatShortDate(now, dateBuf, sizeof(dateBuf));
   drawTextCentered(W / 2, 19, dateBuf, &FreeSansBold12pt7b, GxEPD_WHITE);
 
   if (batt.status != BATT_UNKNOWN) {
@@ -365,9 +362,9 @@ static void drawHeaderImpl(const char* locationName, time_t fetchedAt,
   if (fetchedAt > 0) {
     char tmp[20];
     formatHHMM(fetchedAt, tmp, sizeof(tmp));
-    snprintf(updBuf, sizeof(updBuf), "Stand %s", tmp);
+    snprintf(updBuf, sizeof(updBuf), T_UPDATED " %s", tmp);
   } else {
-    snprintf(updBuf, sizeof(updBuf), "Stand --:--");
+    snprintf(updBuf, sizeof(updBuf), T_UPDATED " --:--");
   }
   drawTextRight(W - 14, 19, updBuf, &FreeSans9pt7b, GxEPD_WHITE);
 }
@@ -399,11 +396,11 @@ static int16_t findCurrentHourIdx(const WeatherData& wd) {
 static void drawCurrent(const WeatherData& wd, const LocalSensorData& sensor) {
   // Rahmen
   display.drawRect(CUR_X, CUR_Y, CUR_W, CUR_H, GxEPD_BLACK);
-  drawTextAt(CUR_X + 6, CUR_Y + 16, "AKTUELL", &FreeSansBold9pt7b);
+  drawTextAt(CUR_X + 6, CUR_Y + 16, T_NOW, &FreeSansBold9pt7b);
 
   int16_t idx = findCurrentHourIdx(wd);
   if (idx < 0) {
-    drawTextAt(CUR_X + 10, CUR_Y + 60, "Keine Daten",
+    drawTextAt(CUR_X + 10, CUR_Y + 60, T_NO_DATA,
                &FreeSansBold12pt7b, DISPLAY_RED);
     return;
   }
@@ -446,7 +443,7 @@ static void drawCurrent(const WeatherData& wd, const LocalSensorData& sensor) {
   drawTextAt(tx, ry, buf, &FreeSans9pt7b, humCol);
 
   ry += 20;
-  snprintf(buf, sizeof(buf), "Tau %.1f`C", isnan(h.dewpointC) ? 0.0f : h.dewpointC);
+  snprintf(buf, sizeof(buf), T_DEW " %.1f`C", isnan(h.dewpointC) ? 0.0f : h.dewpointC);
   drawTextAt(tx, ry, buf, &FreeSans9pt7b);
 
   ry += 20;
@@ -462,11 +459,13 @@ static void drawCurrent(const WeatherData& wd, const LocalSensorData& sensor) {
     int16_t sepY = CUR_Y + CUR_H - 26;
     display.drawLine(CUR_X + 1, sepY, CUR_X + CUR_W - 2, sepY, GxEPD_BLACK);
     int16_t txtY = CUR_Y + CUR_H - 8;
-    drawTextAt(CUR_X + 8, txtY, "Innen", &FreeSansBold9pt7b);
+    drawTextAt(CUR_X + 8, txtY, T_INDOOR, &FreeSansBold9pt7b);
     char ibuf[40];
     // Luftdruck fehlt bewusst: innen = aussen, steht schon oben
     snprintf(ibuf, sizeof(ibuf), "%.1f`C     %.0f %%", sensor.tempC, sensor.humidity);
-    drawTextAt(CUR_X + 66, txtY, ibuf, &FreeSans9pt7b);
+    int16_t ix = CUR_X + 8 + textWidth(T_INDOOR, &FreeSansBold9pt7b) + 8;
+    if (ix < CUR_X + 66) ix = CUR_X + 66;
+    drawTextAt(ix, txtY, ibuf, &FreeSans9pt7b);
   }
 }
 
@@ -475,7 +474,7 @@ static void drawCurrent(const WeatherData& wd, const LocalSensorData& sensor) {
 // ---------------------------------------------------------------------
 static void drawAstroBox(const WeatherData& wd) {
   display.drawRect(AST_X, AST_Y, AST_W, AST_H, GxEPD_BLACK);
-  drawTextAt(AST_X + 6, AST_Y + 16, "NACHT-BEWERTUNG", &FreeSansBold9pt7b);
+  drawTextAt(AST_X + 6, AST_Y + 16, T_NIGHT_RATING, &FreeSansBold9pt7b);
 
   const AstroSummary& s = wd.summary;
 
@@ -500,10 +499,10 @@ static void drawAstroBox(const WeatherData& wd) {
   const char* label;
   uint16_t labelCol = GxEPD_BLACK;
   switch (s.verdict) {
-    case ASTRO_GOOD:     label = "GUT";      break;
-    case ASTRO_MODERATE: label = "MITTEL";   break;
-    case ASTRO_BAD:      label = "SCHLECHT"; labelCol = DISPLAY_RED; break;
-    default:             label = "KEINE NACHT";
+    case ASTRO_GOOD:     label = T_GOOD;     break;
+    case ASTRO_MODERATE: label = T_MODERATE; break;
+    case ASTRO_BAD:      label = T_BAD; labelCol = DISPLAY_RED; break;
+    default:             label = T_NO_NIGHT;
   }
   static const GFXfont* const kVerdictFonts[] = {&FreeSansBold18pt7b, &FreeSansBold12pt7b};
   drawTextAt(tx, AST_Y + 54, label, fitFont(label, maxW, kVerdictFonts, 2), labelCol);
@@ -521,7 +520,7 @@ static void drawAstroBox(const WeatherData& wd) {
     char a[8], b[8];
     formatHHMM(s.nightStart, a, sizeof(a));
     formatHHMM(s.nightEnd,   b, sizeof(b));
-    snprintf(buf, sizeof(buf), "Nacht %s - %s (%u h)", a, b, s.nightHourCount);
+    snprintf(buf, sizeof(buf), T_NIGHT " %s - %s (%u h)", a, b, s.nightHourCount);
     if (textWidth(buf, &FreeSans9pt7b) > maxW) {
       snprintf(buf, sizeof(buf), "%s - %s (%u h)", a, b, s.nightHourCount);
     }
@@ -531,9 +530,9 @@ static void drawAstroBox(const WeatherData& wd) {
 
   // Warnungen — eine Zeile, damit nichts aus der Box laeuft
   const char* warn = nullptr;
-  if (s.windWarn && s.humidityWarn) warn = "Wind + Tau-Gefahr";
-  else if (s.windWarn)              warn = "Wind > 25 km/h";
-  else if (s.humidityWarn)          warn = "Tau-Gefahr (> 90 %)";
+  if (s.windWarn && s.humidityWarn) warn = T_WARN_WIND_DEW;
+  else if (s.windWarn)              warn = T_WARN_WIND;
+  else if (s.humidityWarn)          warn = T_WARN_DEW;
   if (warn) drawTextAt(tx, ty, warn, &FreeSansBold9pt7b, DISPLAY_RED);
 }
 
@@ -572,17 +571,17 @@ static void drawThickLine(int16_t x0, int16_t y0, int16_t x1, int16_t y1,
 
 static void drawNightChart(const WeatherData& wd, const SeeingData& sd) {
   display.drawRect(CH_X, CH_Y, CH_W, CH_H, GxEPD_BLACK);
-  drawTextAt(CH_X + 6, CH_Y + 18, "WOLKEN IN DER NACHT (%)", &FreeSansBold9pt7b);
+  drawTextAt(CH_X + 6, CH_Y + 18, T_CLOUDS_NIGHT, &FreeSansBold9pt7b);
 
   // Legende rechts in der Titelzeile
   {
     struct Item { const char* label; uint16_t color; bool dashed; };
     Item items[3];
     uint8_t cnt = 0;
-    items[cnt++] = {"Wolken", GxEPD_BLACK, false};
+    items[cnt++] = {T_CLOUDS, GxEPD_BLACK, false};
     if (sd.valid) {
-      items[cnt++] = {"Seeing", DISPLAY_RED, false};
-      items[cnt++] = {"Transparenz", GxEPD_BLACK, true};
+      items[cnt++] = {T_SEEING, DISPLAY_RED, false};
+      items[cnt++] = {T_TRANSPARENCY, GxEPD_BLACK, true};
     }
     const int16_t sampleW = 20, gap = 6, itemGap = 18;
     int16_t total = 0;
@@ -619,7 +618,7 @@ static void drawNightChart(const WeatherData& wd, const SeeingData& sd) {
   uint16_t idx[64];
   uint16_t n = collectNightIndices(wd, idx, 64);
   if (n < 2) {
-    drawTextAt(px + 10, py + ph / 2 - 6, "Keine Nachtstunden im Datensatz.",
+    drawTextAt(px + 10, py + ph / 2 - 6, T_NO_NIGHT_HOURS_DS,
                &FreeSans9pt7b, DISPLAY_RED);
     return;
   }
@@ -733,13 +732,13 @@ static void drawHourTable(const WeatherData& wd, const ISSData& iss) {
   const int16_t y3 = y2 + 21;
   const int16_t labelW = 92;
 
-  drawTextAt(TBL_X + 8, y1, "Uhr",      &FreeSansBold9pt7b);
-  drawTextAt(TBL_X + 8, y2, "Wolken %", &FreeSans9pt7b);
+  drawTextAt(TBL_X + 8, y1, T_HOUR,    &FreeSansBold9pt7b);
+  drawTextAt(TBL_X + 8, y2, T_CLOUDS_PCT, &FreeSans9pt7b);
   if (anyIss)  drawTextAt(TBL_X + 8, y3, "ISS", &FreeSansBold9pt7b, DISPLAY_RED);
-  if (moonRow) drawTextAt(TBL_X + 8, y3, "Mond", &FreeSans9pt7b);
+  if (moonRow) drawTextAt(TBL_X + 8, y3, T_MOON_ROW, &FreeSans9pt7b);
 
   if (n == 0) {
-    drawTextAt(TBL_X + labelW, y2, "Keine Nachtstunden", &FreeSans9pt7b);
+    drawTextAt(TBL_X + labelW, y2, T_NO_NIGHT_HOURS, &FreeSans9pt7b);
     return;
   }
 
@@ -870,13 +869,13 @@ static void drawMiniCharts(const WeatherData& wd) {
 
   // 4 gleich breite Boxen mit 4 px Abstand, die letzte buendig am Rand
   int16_t cw = (MC_W + 4) / 4;
-  drawMiniChart(MC_X + 0 * cw, MC_Y, cw - 4, MC_H, "Temperatur (`C)",
+  drawMiniChart(MC_X + 0 * cw, MC_Y, cw - 4, MC_H, T_CH_TEMP,
                 tArr, maxN, 0, 0, false, GxEPD_BLACK);
-  drawMiniChart(MC_X + 1 * cw, MC_Y, cw - 4, MC_H, "Wind (km/h)",
+  drawMiniChart(MC_X + 1 * cw, MC_Y, cw - 4, MC_H, T_CH_WIND,
                 wArr, maxN, 0, 0, false, GxEPD_BLACK);
-  drawMiniChart(MC_X + 2 * cw, MC_Y, cw - 4, MC_H, "Feuchte (%)",
+  drawMiniChart(MC_X + 2 * cw, MC_Y, cw - 4, MC_H, T_CH_HUMIDITY,
                 hArr, maxN, 0, 100, false, GxEPD_BLACK);
-  drawMiniChart(MC_X + 3 * cw, MC_Y, MC_X + MC_W - (MC_X + 3 * cw), MC_H, "Regen (mm)",
+  drawMiniChart(MC_X + 3 * cw, MC_Y, MC_X + MC_W - (MC_X + 3 * cw), MC_H, T_CH_RAIN,
                 pArr, maxN, 0, 0, true, DISPLAY_RED);
 }
 
@@ -932,7 +931,7 @@ static void drawForecast(const WeatherData& wd) {
     const DailyData& d = wd.daily[i];
 
     // Wochentag
-    char wd3[6]; snprintf(wd3, sizeof(wd3), "%s", shortWeekdayDE(d.date));
+    char wd3[6]; snprintf(wd3, sizeof(wd3), "%s", shortWeekday(d.date));
     drawTextCentered(cx, FC_Y + 20, wd3, &FreeSansBold9pt7b);
 
     // Tmin / Tmax
@@ -948,9 +947,9 @@ static void drawForecast(const WeatherData& wd) {
     const char* label;
     uint16_t col = GxEPD_BLACK;
     switch (v) {
-      case ASTRO_GOOD:     label = "GUT";      break;
-      case ASTRO_MODERATE: label = "MITTEL";   break;
-      case ASTRO_BAD:      label = "SCHLECHT"; col = DISPLAY_RED; break;
+      case ASTRO_GOOD:     label = T_GOOD;     break;
+      case ASTRO_MODERATE: label = T_MODERATE; break;
+      case ASTRO_BAD:      label = T_BAD; col = DISPLAY_RED; break;
       default:             label = "--";
     }
     drawTextCentered(cx, FC_Y + 62, label, &FreeSansBold9pt7b, col);
@@ -1008,15 +1007,15 @@ static void drawMoonPhaseIcon(int16_t cx, int16_t cy, int16_t r, float phase) {
 // Himmelsaufhellung durch den Mond als Label, rot nur bei hoher Aufhellung
 static const char* moonSkyLabel(const MoonInfo& m, uint16_t& color) {
   color = GxEPD_BLACK;
-  if (m.skyImpact < 0.10f) return "Himmel: dunkel";
-  if (m.skyImpact < 0.35f) return "Himmel: mittel";
+  if (m.skyImpact < 0.10f) return T_SKY_DARK;
+  if (m.skyImpact < 0.35f) return T_SKY_MEDIUM;
   color = DISPLAY_RED;
-  return "Himmel: HELL";
+  return T_SKY_BRIGHT;
 }
 
 static void drawMoonBox(const WeatherData& wd) {
   display.drawRect(MOON_X, MOON_Y, MOON_W, MOON_H, GxEPD_BLACK);
-  drawTextAt(MOON_X + 6, MOON_Y + 16, "MOND", &FreeSansBold9pt7b);
+  drawTextAt(MOON_X + 6, MOON_Y + 16, T_MOON, &FreeSansBold9pt7b);
 
   const MoonInfo& m = wd.moonNight;  // Mitte der Nacht ist relevanter
 
@@ -1032,19 +1031,22 @@ static void drawMoonBox(const WeatherData& wd) {
   char buf[40];
 
   // Phasen-Name (etwas groesser)
-  drawTextAt(tx, ty, m.phaseName, &FreeSansBold12pt7b);
+  // (englische Namen sind laenger → notfalls 9pt)
+  drawTextAt(tx, ty, m.phaseName,
+             fitFont(m.phaseName, MOON_X + MOON_W - 6 - tx,
+                     &FreeSansBold12pt7b, &FreeSansBold9pt7b));
 
   // Illumination
   ty += 20;
-  snprintf(buf, sizeof(buf), "%.0f %% beleuchtet", m.illumination * 100.0f);
+  snprintf(buf, sizeof(buf), "%.0f %% " T_ILLUMINATED, m.illumination * 100.0f);
   drawTextAt(tx, ty, buf, &FreeSans9pt7b);
 
   // Höhe ueber/unter dem Horizont
   ty += 20;
   if (m.altitudeDeg > 0.0f) {
-    snprintf(buf, sizeof(buf), "Hoehe %.0f`", m.altitudeDeg);
+    snprintf(buf, sizeof(buf), T_ALTITUDE " %.0f`", m.altitudeDeg);
   } else {
-    snprintf(buf, sizeof(buf), "unter Horizont");
+    snprintf(buf, sizeof(buf), T_BELOW_HORIZON);
   }
   drawTextAt(tx, ty, buf, &FreeSans9pt7b);
 
@@ -1062,7 +1064,7 @@ void renderDashboard(const WeatherData& wd, BatteryInfo batt,
                      const SeeingData& seeing,
                      const ISSData& iss) {
   if (!wd.valid) {
-    renderFallback("Keine Wetterdaten verfuegbar");
+    renderFallback(T_NO_WEATHER);
     return;
   }
 
@@ -1091,11 +1093,11 @@ void renderFallback(const char* msg) {
     drawTextAt(14, 19, "AstroOyInk", &FreeSansBold12pt7b, GxEPD_WHITE);
 
     // Zentrale Meldung
-    drawTextCentered(W / 2, H / 2 - 20, "Erststart / Fehler", &FreeSansBold18pt7b);
-    drawTextCentered(W / 2, H / 2 + 10, msg ? msg : "Bitte warten...",
+    drawTextCentered(W / 2, H / 2 - 20, T_FIRST_START, &FreeSansBold18pt7b);
+    drawTextCentered(W / 2, H / 2 + 10, msg ? msg : T_PLEASE_WAIT,
                      &FreeSansBold12pt7b, DISPLAY_RED);
     drawTextCentered(W / 2, H / 2 + 40,
-                     "Pruefe WLAN, Konfiguration und Internetzugang.",
+                     T_CHECK_WIFI,
                      &FreeSans9pt7b);
   } while (display.nextPage());
 }
@@ -1108,15 +1110,15 @@ void renderPortalInfo(const char* apName) {
 
     // Header
     display.fillRect(0, 0, W, HDR_H, GxEPD_BLACK);
-    drawTextAt(14, 19, "AstroOyInk - WLAN-Einrichtung", &FreeSansBold12pt7b, GxEPD_WHITE);
+    drawTextAt(14, 19, T_PORTAL_TITLE, &FreeSansBold12pt7b, GxEPD_WHITE);
 
     // Titelzeile
     int16_t y = 70;
-    drawTextCentered(W / 2, y, "WLAN-Konfiguration erforderlich", &FreeSansBold18pt7b);
+    drawTextCentered(W / 2, y, T_PORTAL_HEAD, &FreeSansBold18pt7b);
 
     // Schritt 1
     y += 55;
-    drawTextAt(60, y, "1.  Smartphone oder PC mit folgendem WLAN verbinden:",
+    drawTextAt(60, y, T_PORTAL_STEP1,
                &FreeSansBold12pt7b);
     y += 34;
     drawTextCentered(W / 2, y, apName ? apName : "AstroOyInk-??????",
@@ -1124,18 +1126,18 @@ void renderPortalInfo(const char* apName) {
 
     // Schritt 2
     y += 50;
-    drawTextAt(60, y, "2.  Browser oeffnen und aufrufen:", &FreeSansBold12pt7b);
+    drawTextAt(60, y, T_PORTAL_STEP2, &FreeSansBold12pt7b);
     y += 34;
     drawTextCentered(W / 2, y, "192.168.4.1", &FreeSansBold18pt7b);
 
     // Schritt 3
     y += 46;
-    drawTextAt(60, y, "3.  Formular ausfuellen und speichern - das Geraet startet neu.",
+    drawTextAt(60, y, T_PORTAL_STEP3,
                &FreeSans9pt7b);
 
     // Hinweis Timeout
     y += 30;
-    drawTextCentered(W / 2, y, "Das Portal schliesst nach 3 Minuten, danach neuer Versuch.",
+    drawTextCentered(W / 2, y, T_PORTAL_TIMEOUT,
                      &FreeSans9pt7b);
 
     // Trennlinie
@@ -1223,14 +1225,9 @@ static void formatEtaStr(uint32_t s, char* buf, size_t sz) {
 
 // Hilfsfunktion: Azimut (Grad) → Himmelsrichtung "N"/"NO"/"O"/...
 static const char* azToDir(float az) {
-  if (az < 22.5f || az >= 337.5f) return "N";
-  if (az < 67.5f)  return "NO";
-  if (az < 112.5f) return "O";
-  if (az < 157.5f) return "SO";
-  if (az < 202.5f) return "S";
-  if (az < 247.5f) return "SW";
-  if (az < 292.5f) return "W";
-  return "NW";
+  static const char* DIRS[8] = T_DIRS;
+  int i = (int)((az + 22.5f) / 45.0f);
+  return DIRS[((i % 8) + 8) % 8];
 }
 
 // Spaltenkasten mit Titel, grossem Leitwert und Beschriftung darunter
@@ -1269,31 +1266,31 @@ static void drawSessionCamera(int16_t x, int16_t w, const NinaCameraInfo& c) {
   char big[16];
   if (c.hfr > 0) snprintf(big, sizeof(big), "%.2f", c.hfr);
   else           strlcpy(big, "--", sizeof(big));
-  drawSessionColumnHead(x, w, "KAMERA", big, "HFR (px)", GxEPD_BLACK);
+  drawSessionColumnHead(x, w, T_CAMERA, big, T_HFR, GxEPD_BLACK);
 
   char buf[24];
-  drawSessionRow(x, w, 0, "", c.connected ? c.name : "nicht verbunden",
+  drawSessionRow(x, w, 0, "", c.connected ? c.name : T_NOT_CONNECTED,
                  c.connected ? GxEPD_BLACK : DISPLAY_RED);
-  drawSessionRow(x, w, 1, "Filter",
+  drawSessionRow(x, w, 1, T_FILTER,
                  (c.filterName[0] != '\0') ? c.filterName : "--");
   if (c.exposureS > 0) snprintf(buf, sizeof(buf), "%.0f s", c.exposureS);
   else                 strlcpy(buf, "--", sizeof(buf));
-  drawSessionRow(x, w, 2, "Belichtung", buf);
+  drawSessionRow(x, w, 2, T_EXPOSURE, buf);
 
   // Sensor-Temperatur ist/soll. Rot, wenn gekuehlt werden soll, der
   // Kuehler aber aus ist oder das Soll um mehr als 1,5 K verfehlt wird.
   if (!c.connected || isnan(c.tempC)) {
-    drawSessionRow(x, w, 3, "Sensor", "--");
+    drawSessionRow(x, w, 3, T_SENSOR, "--");
     return;
   }
   bool tempWarn = c.canCool && !isnan(c.setpointC) &&
                   (!c.coolerOn || fabsf(c.tempC - c.setpointC) > 1.5f);
   snprintf(buf, sizeof(buf), "%.1f`C", c.tempC);
-  drawSessionRow(x, w, 3, "Sensor", buf, tempWarn ? DISPLAY_RED : GxEPD_BLACK);
+  drawSessionRow(x, w, 3, T_SENSOR, buf, tempWarn ? DISPLAY_RED : GxEPD_BLACK);
   if (c.canCool && !isnan(c.setpointC)) {
     if (c.coolerOn) snprintf(buf, sizeof(buf), "%.0f`C / %.0f %%", c.setpointC, c.coolerPowerPct);
-    else            snprintf(buf, sizeof(buf), "%.0f`C / aus", c.setpointC);
-    drawSessionRow(x, w, 4, "Soll / Kuehler", buf);
+    else            snprintf(buf, sizeof(buf), "%.0f`C / " T_OFF, c.setpointC);
+    drawSessionRow(x, w, 4, T_SET_COOLER, buf);
   }
 }
 
@@ -1309,11 +1306,11 @@ static void drawSessionGuiding(int16_t x, int16_t w, const NinaGuidingInfo& g) {
   char big[16];
   if (g.connected && g.rmsTotal > 0) snprintf(big, sizeof(big), "%.2f\"", g.rmsTotal);
   else                               strlcpy(big, "--", sizeof(big));
-  drawSessionColumnHead(x, w, "GUIDING", big, "RMS gesamt",
+  drawSessionColumnHead(x, w, T_GUIDING, big, T_RMS_TOTAL,
                         (guidingLost || guidingWarn) ? DISPLAY_RED : GxEPD_BLACK);
 
   if (!g.connected) {
-    drawSessionRow(x, w, 0, "", "kein Guider", DISPLAY_RED);
+    drawSessionRow(x, w, 0, "", T_NO_GUIDER, DISPLAY_RED);
     return;
   }
 
@@ -1322,11 +1319,11 @@ static void drawSessionGuiding(int16_t x, int16_t w, const NinaGuidingInfo& g) {
   drawSessionRow(x, w, 0, "RA", buf);
   snprintf(buf, sizeof(buf), "%.2f\"", g.rmsDec);
   drawSessionRow(x, w, 1, "Dec", buf);
-  drawSessionRow(x, w, 2, "Status", g.state[0] ? g.state : "--");
+  drawSessionRow(x, w, 2, T_STATUS, g.state[0] ? g.state : "--");
 
-  const char* verdict = guidingLost ? "Guiding verloren"
-                      : guidingWarn ? "Guiding unruhig"
-                      :               "Guiding OK";
+  const char* verdict = guidingLost ? T_GUIDING_LOST
+                      : guidingWarn ? T_GUIDING_ROUGH
+                      :               T_GUIDING_OK;
   int16_t y = SS_COL_Y + SS_ROW0_Y + 3 * SS_ROW_STEP;
   if (guidingLost || guidingWarn) {
     drawWarnLabel(x + 10, y, verdict);
@@ -1340,7 +1337,7 @@ static void drawSessionGuiding(int16_t x, int16_t w, const NinaGuidingInfo& g) {
 // ---------------------------------------------------------------------
 static void drawSessionMount(int16_t x, int16_t w, const NinaMountInfo& m) {
   char big[20];
-  char caption[32] = "bis Flip";
+  char caption[32] = T_TO_FLIP;
   bool flipSoon = false;
   if (m.connected && m.flipEtaS >= 0) {
     formatEtaStr((uint32_t)m.flipEtaS, big, sizeof(big));
@@ -1352,16 +1349,16 @@ static void drawSessionMount(int16_t x, int16_t w, const NinaMountInfo& m) {
       at = (at + 150) / 300 * 300;
       char hhmm[8];
       formatHHMM(at, hhmm, sizeof(hhmm));
-      snprintf(caption, sizeof(caption), "bis Flip ~%s", hhmm);
+      snprintf(caption, sizeof(caption), T_TO_FLIP " ~%s", hhmm);
     }
   } else {
     strlcpy(big, "--", sizeof(big));
   }
-  drawSessionColumnHead(x, w, "MOUNT", big, caption,
+  drawSessionColumnHead(x, w, T_MOUNT, big, caption,
                         flipSoon ? DISPLAY_RED : GxEPD_BLACK);
 
   if (!m.connected) {
-    drawSessionRow(x, w, 0, "", "nicht verbunden", DISPLAY_RED);
+    drawSessionRow(x, w, 0, "", T_NOT_CONNECTED, DISPLAY_RED);
     return;
   }
 
@@ -1374,10 +1371,10 @@ static void drawSessionMount(int16_t x, int16_t w, const NinaMountInfo& m) {
   snprintf(buf, sizeof(buf), "%.0f` / %.0f` %s",
            m.altDeg, m.azDeg, azToDir(m.azDeg));
   drawSessionRow(x, w, 3, "Alt / Az", buf, (m.altDeg < 20.0f) ? DISPLAY_RED : GxEPD_BLACK);
-  const char* pier = (m.pierSide == 0) ? "West"
-                   : (m.pierSide == 1) ? "Ost"
+  const char* pier = (m.pierSide == 0) ? T_WEST
+                   : (m.pierSide == 1) ? T_EAST
                    :                     "--";
-  drawSessionRow(x, w, 4, "Pier", pier);
+  drawSessionRow(x, w, 4, T_PIER, pier);
 }
 
 // ---------------------------------------------------------------------
@@ -1386,16 +1383,19 @@ static void drawSessionMount(int16_t x, int16_t w, const NinaMountInfo& m) {
 static void drawSessionSequence(const NinaSequenceInfo& seq) {
   const int16_t x = SS_SEQ_X, y = SS_SEQ_Y, w = SS_SEQ_W;
   display.drawRect(x, y, w, SS_SEQ_H, GxEPD_BLACK);
-  drawTextAt(x + 6, y + 18, "SEQUENZ", &FreeSansBold9pt7b);
+  drawTextAt(x + 6, y + 18, T_SEQUENCE, &FreeSansBold9pt7b);
 
   char buf[48];
   if (seq.targetTotal > 0 && seq.targetIndex >= 0) {
-    snprintf(buf, sizeof(buf), "Target %d / %d", seq.targetIndex + 1, (int)seq.targetTotal);
+    snprintf(buf, sizeof(buf), T_TARGET " %d / %d", seq.targetIndex + 1, (int)seq.targetTotal);
     drawTextRight(x + w - 8, y + 18, buf, &FreeSansBold9pt7b);
   }
 
   // Status rechts in der Namenszeile, rot bei Slewing/Pausiert
-  const char* status = seq.status[0] ? seq.status : "--";
+  const char* status = !seq.status[0]                  ? "--"
+                     : strcmp(seq.status, "Aktiv") == 0    ? T_ST_ACTIVE
+                     : strcmp(seq.status, "Pausiert") == 0 ? T_ST_PAUSED
+                     :                                       seq.status;
   bool statusWarn = (strcmp(seq.status, "Slewing") == 0 ||
                      strcmp(seq.status, "Pausiert") == 0);
   int16_t statusW = textWidth(status, &FreeSansBold12pt7b);
@@ -1425,7 +1425,7 @@ static void drawSessionSequence(const NinaSequenceInfo& seq) {
   if (seq.etaS > 0) {
     char e[16];
     formatEtaStr(seq.etaS, e, sizeof(e));
-    snprintf(eta, sizeof(eta), "noch %s", e);
+    snprintf(eta, sizeof(eta), T_REMAINING " %s", e);
     drawTextRight(x + w - 8, rowY, eta, &FreeSans9pt7b);
   }
 
@@ -1447,17 +1447,17 @@ static void drawSessionSequence(const NinaSequenceInfo& seq) {
 static void drawSessionNight(const MoonInfo& moon, int32_t sunriseTodS) {
   const int16_t x = SS_NIGHT_X, y = SS_NIGHT_Y, w = SS_NIGHT_W;
   display.drawRect(x, y, w, SS_NIGHT_H, GxEPD_BLACK);
-  drawTextAt(x + 6, y + 18, "NACHT", &FreeSansBold9pt7b);
+  drawTextAt(x + 6, y + 18, T_NIGHT_HEAD, &FreeSansBold9pt7b);
 
   drawMoonPhaseIcon(x + 120, y + SS_NIGHT_H / 2, 24, moon.phase);
 
   char buf[48];
-  snprintf(buf, sizeof(buf), "%s, %.0f %% beleuchtet",
+  snprintf(buf, sizeof(buf), "%s, %.0f %% " T_ILLUMINATED,
            moon.phaseName, moon.illumination * 100.0f);
   drawTextAt(x + 156, y + 30, buf, &FreeSansBold9pt7b);
 
-  if (moon.altitudeDeg > 0.0f) snprintf(buf, sizeof(buf), "Hoehe %.0f`", moon.altitudeDeg);
-  else                         strlcpy(buf, "unter Horizont", sizeof(buf));
+  if (moon.altitudeDeg > 0.0f) snprintf(buf, sizeof(buf), T_ALTITUDE " %.0f`", moon.altitudeDeg);
+  else                         strlcpy(buf, T_BELOW_HORIZON, sizeof(buf));
   drawTextAt(x + 156, y + 54, buf, &FreeSans9pt7b);
   uint16_t skyCol;
   drawTextAt(x + 156 + textWidth(buf, &FreeSans9pt7b) + 24, y + 54,
@@ -1466,7 +1466,7 @@ static void drawSessionNight(const MoonInfo& moon, int32_t sunriseTodS) {
   if (sunriseTodS >= 0) {
     snprintf(buf, sizeof(buf), "%02ld:%02ld",
              (long)(sunriseTodS / 3600), (long)((sunriseTodS % 3600) / 60));
-    drawTextRight(x + w - 10, y + 30, "Sonnenaufgang", &FreeSans9pt7b);
+    drawTextRight(x + w - 10, y + 30, T_SUNRISE, &FreeSans9pt7b);
     drawTextRight(x + w - 10, y + 58, buf, &FreeSansBold12pt7b);
   }
 }
@@ -1486,7 +1486,7 @@ void renderSessionDashboard(const NinaData& data, const BatteryInfo& batt,
                    time(nullptr), batt);
 
     if (!data.valid) {
-      drawTextCentered(W / 2, H / 2, "N.I.N.A. nicht erreichbar",
+      drawTextCentered(W / 2, H / 2, T_NINA_UNREACHABLE,
                        &FreeSansBold18pt7b, DISPLAY_RED);
       continue;
     }

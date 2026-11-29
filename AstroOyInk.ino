@@ -30,6 +30,7 @@
 #include "config.h"
 
 // common
+#include "src/common/lang.h"
 #include "src/common/data_types.h"
 #include "src/common/time_utils.h"
 #include "src/common/astro_logic.h"
@@ -88,15 +89,15 @@ static bool connectWithPortal() {
   snprintf(ivStr,   sizeof(ivStr),   "%u",   g_cfg.refreshIntervalS);
   snprintf(portStr, sizeof(portStr), "%u",   g_cfg.ninaPort);
 
-  WiFiManagerParameter p_loc("loc", "Ort",                   g_cfg.locationName, 31);
-  WiFiManagerParameter p_lat("lat", "Breitengrad",           latStr,             15);
-  WiFiManagerParameter p_lon("lon", "Laengengrad",           lonStr,             15);
-  WiFiManagerParameter p_tz( "tz",  "Zeitzone (POSIX)",      g_cfg.timezone,     47);
-  WiFiManagerParameter p_iv( "iv",  "Update-Intervall (s)",  ivStr,              11);
+  WiFiManagerParameter p_loc("loc", T_P_LOCATION,            g_cfg.locationName, 31);
+  WiFiManagerParameter p_lat("lat", T_P_LAT,                 latStr,             15);
+  WiFiManagerParameter p_lon("lon", T_P_LON,                 lonStr,             15);
+  WiFiManagerParameter p_tz( "tz",  T_P_TZ,                  g_cfg.timezone,     47);
+  WiFiManagerParameter p_iv( "iv",  T_P_INTERVAL,            ivStr,              11);
 #if NINA_AUTO_DISCOVERY
-  WiFiManagerParameter p_nh( "nh",  "N.I.N.A. Host (leer = automatisch)", g_cfg.ninaHost, 63);
+  WiFiManagerParameter p_nh( "nh",  T_P_NINA_AUTO, g_cfg.ninaHost, 63);
 #else
-  WiFiManagerParameter p_nh( "nh",  "N.I.N.A. Host (opt.)", g_cfg.ninaHost,     63);
+  WiFiManagerParameter p_nh( "nh",  T_P_NINA_OPT, g_cfg.ninaHost,     63);
 #endif
   WiFiManagerParameter p_np( "np",  "N.I.N.A. Port",        portStr,             5);
 
@@ -262,9 +263,9 @@ static void runWeatherMode(bool wifiOk, bool timeOk) {
     }
   } else {
     if (!hasEverRendered) {
-      const char* msg = !wifiOk ? "Kein WLAN"
-                       : !timeOk ? "Keine NTP-Zeit"
-                       : "Keine Wetterdaten";
+      const char* msg = !wifiOk ? T_NO_WIFI
+                       : !timeOk ? T_NO_NTP
+                       : T_NO_WEATHER_SHORT;
       Serial.printf("[STEP 6] Fallback: %s\n", msg);
       Serial.flush();
       renderFallback(msg);
@@ -325,9 +326,9 @@ static void runSessionMode(bool wifiOk, bool /*timeOk*/) {
     Serial.printf("[STEP 6] Render ok (%lu ms)\n", (unsigned long)(millis() - t0));
   } else {
     if (!hasEverRendered) {
-      const char* msg = !wifiOk ? "Kein WLAN"
-                       : (g_ninaHost[0] == '\0') ? "N.I.N.A. nicht gefunden"
-                       : "N.I.N.A. nicht erreichbar";
+      const char* msg = !wifiOk ? T_NO_WIFI
+                       : (g_ninaHost[0] == '\0') ? T_NINA_NOT_FOUND
+                       : T_NINA_UNREACHABLE;
       Serial.printf("[STEP 6] Fallback: %s\n", msg);
       renderFallback(msg);
       hasEverRendered = true;

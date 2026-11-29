@@ -21,6 +21,10 @@ g++ -std=c++14 -Wall -Wextra \
     -o build/test_moon \
     test_moon.cpp ../src/common/moon_calc.cpp
 
+echo "=== Building test_lang (DE + EN) ==="
+g++ -std=c++14 -Wall -Wextra -DDISPLAY_LANG=LANG_DE -o build/test_lang_de test_lang.cpp
+g++ -std=c++14 -Wall -Wextra -DDISPLAY_LANG=LANG_EN -o build/test_lang_en test_lang.cpp
+
 echo "=== Building test_scan_window ==="
 g++ -std=c++14 -Wall -Wextra -o build/test_scan_window test_scan_window.cpp
 
@@ -46,6 +50,11 @@ build/test_astro
 echo
 echo "=== Running test_moon ==="
 build/test_moon
+
+echo
+echo "=== Running test_lang ==="
+build/test_lang_de
+build/test_lang_en
 
 echo
 echo "=== Running test_scan_window ==="

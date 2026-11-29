@@ -5,6 +5,7 @@
 // =====================================================================
 #include "time_utils.h"
 #include "../../config.h"
+#include "lang.h"
 
 bool timeSyncNTP(const char* posixTz) {
   // configTzTime setzt den POSIX-TZ-String UND die NTP-Server in einem Rutsch
@@ -61,14 +62,26 @@ void formatHHMM(time_t t, char* out, size_t outLen) {
 void formatLong(time_t t, char* out, size_t outLen) {
   struct tm lt;
   localtime_r(&t, &lt);
-  snprintf(out, outLen, "%s %02d.%02d. %02d:%02d",
-           shortWeekdayDE(t),
-           lt.tm_mday, lt.tm_mon + 1,
-           lt.tm_hour, lt.tm_min);
+  char d[16];
+  formatShortDate(t, d, sizeof(d));
+  snprintf(out, outLen, "%s %02d:%02d", d, lt.tm_hour, lt.tm_min);
 }
 
-const char* shortWeekdayDE(time_t t) {
-  static const char* DAYS[7] = {"So","Mo","Di","Mi","Do","Fr","Sa"};
+void formatShortDate(time_t t, char* out, size_t outLen) {
+  static const char* MONTHS[12] = T_MONTHS;
+  struct tm lt;
+  localtime_r(&t, &lt);
+#if T_DATE_EN
+  snprintf(out, outLen, "%s %d %s", shortWeekday(t), lt.tm_mday,
+           MONTHS[(lt.tm_mon >= 0 && lt.tm_mon < 12) ? lt.tm_mon : 0]);
+#else
+  (void)MONTHS;
+  snprintf(out, outLen, "%s %02d.%02d.", shortWeekday(t), lt.tm_mday, lt.tm_mon + 1);
+#endif
+}
+
+const char* shortWeekday(time_t t) {
+  static const char* DAYS[7] = T_WEEKDAYS;
   struct tm lt;
   localtime_r(&t, &lt);
   if (lt.tm_wday < 0 || lt.tm_wday > 6) return "??";

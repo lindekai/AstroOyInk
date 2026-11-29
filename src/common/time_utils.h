@@ -24,7 +24,10 @@ void   formatHHMM(time_t t, char* out, size_t outLen);
 // "Tag DD.MM. HH:MM" formatieren
 void   formatLong(time_t t, char* out, size_t outLen);
 
-// "Mo", "Di", ... (deutsch)
-const char* shortWeekdayDE(time_t t);
+// "Mo", "Di", ... bzw. "Mon", "Tue", ... je nach DISPLAY_LANG
+const char* shortWeekday(time_t t);
+
+// "Mo 29.11." bzw. "Mon 29 Nov" (Lokalzeit)
+void formatShortDate(time_t t, char* out, size_t outLen);
 
 #endif // ASTRO_TIME_UTILS_H

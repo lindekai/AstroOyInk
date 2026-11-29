@@ -45,6 +45,15 @@
 #define NTP_SERVER_3    "time.google.com"
 
 // ---------------------------------------------------------------------
+//  Display-Sprache: LANG_DE (Deutsch) oder LANG_EN (English)
+//  Gilt fuer alle Texte auf dem Display und die Felder im Captive Portal.
+//  Die Texte selbst stehen in src/common/lang.h.
+// ---------------------------------------------------------------------
+#ifndef DISPLAY_LANG
+#define DISPLAY_LANG    LANG_DE
+#endif
+
+// ---------------------------------------------------------------------
 //  Refresh-Intervall in Sekunden (3600 = 1 Stunde) im WEATHER-Modus.
 //  Im SESSION-Modus gilt SESSION_REFRESH_INTERVAL_S (weiter unten),
 //  weil sich Belichtungs- und Guiding-Daten häufiger ändern.
