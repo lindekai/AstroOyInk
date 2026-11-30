@@ -4,6 +4,17 @@ Alle relevanten Änderungen am Projekt.
 
 ## [Unreleased]
 
+### Behoben
+- 🔧 **Wanddeckel seitenverkehrt** — USB-C-Tasche (TC4056) und BME-Kammer
+  lagen nach dem Umdrehen des gedruckten Deckels auf der falschen Seite und
+  passten nicht zu USB-Loch und Lüftungsschlitzen im Rahmen. Ursache: Die
+  Einbaulage war im Modell eine Spiegelung (`mirror` in z) statt einer
+  Drehung. Neues Modul `deckel_druck()` spiegelt das Druckteil in x;
+  `wand_deckel.stl` und `probe_wand_deckel.stl` neu exportiert. Volumenprüfung:
+  gedrucktes Teil um 180° gedreht deckt sich zu 100 % mit der Einbaulage
+  (vorher 91 %). Montageanleitung in `hardware/gehaeuse/README*.md`
+  entsprechend angepasst (Seitenangaben mit Blickrichtung).
+
 ### Hinzugefügt
 - 🇬🇧 **Doku zweisprachig** — `README.md`, `INSTALL.md`, `CONTRIBUTING.md` und
   `hardware/gehaeuse/README.md` sind jetzt Englisch (Hauptsprache), die

@@ -11,11 +11,13 @@
 //  Teile (Variable teil):
 //    "rahmen"  – Frontrahmen, Druck mit der Sichtseite auf dem Bett
 //    "deckel"  – Rueckdeckel mit Aufnahmen, Druck mit der Aussenseite auf dem Bett
+//                (gegenueber deckel() in x gespiegelt, siehe deckel_druck())
 //    "ansicht" – Zusammenbau fuer die Vorschau (haengend)
 //    "schnitt" – Deckel mit Elektronik (Vorschau)
 //    "kollision" – Schnittmenge von gruppe und gruppe2 (leer = passt)
 //    "probe_rahmen", "probe_deckel" – Probestuecke der Ecke unten links
-//              (BME-Kammer, TC4056-Tasche, Buck, USB-C), gleiche Druckorientierung
+//              (BME-Kammer, TC4056-Tasche, Buck, USB-C), gleiche Druckorientierung;
+//              beim Deckel liegt die Ecke im Druck rechts (Innenseite oben)
 //
 //  Export:  openscad -D 'teil="rahmen"' -o rahmen.stl gehaeuse_wand.scad
 // =====================================================================
@@ -227,6 +229,12 @@ module deckel_lokal() {
 
 module deckel() { translate([0, 0, D]) mirror([0, 0, 1]) deckel_lokal(); }
 
+// Druckteil: deckel() ist nur eine Spiegelung in z, ein echtes Teil wird aber
+// umgedreht (180 Grad um y, x wird mit gespiegelt). Damit USB-C und BME-Kammer
+// eingebaut an der richtigen Stelle sitzen, wird der Druck in x gespiegelt.
+// Aussenseite auf dem Bett, Innenseite (z' > 0) nach oben.
+module deckel_druck() { translate([W, 0, deckel_t]) mirror([1, 0, 0]) deckel_lokal(); }
+
 // --- Elektronik (Huellkoerper, Deckel-Koordinaten) -----------------------
 module drv_k()  { translate([0, 0, drv_h]) cube([drv_l, drv_b, drv_t]);
                   translate([drv_l - 21, 2, drv_h + drv_t]) cube([20, drv_b - 4, drv_oben]);
@@ -279,12 +287,12 @@ if (teil == "cut") {
 }
 else if (teil == "kollision") intersection() { gruppe_3d(gruppe); gruppe_3d(gruppe2); }
 else if (teil == "probe_rahmen") intersection() { rahmen(); translate([-1, -1, -1]) cube([probe[0] + 1, probe[1] + 1, D + 2]); }
-else if (teil == "probe_deckel") intersection() { translate([0, 0, deckel_t]) deckel_lokal(); translate([-1, -1, -1]) cube([probe[0] + 1, probe[1] + 1, D + 5]); }
+else if (teil == "probe_deckel") intersection() { deckel_druck(); translate([W - probe[0], -1, -1]) cube([probe[0] + 1, probe[1] + 1, D + 5]); }
 else if (teil == "rahmen") rahmen();
-else if (teil == "deckel") translate([0, 0, deckel_t]) deckel_lokal();
-else if (teil == "schnitt") {
+else if (teil == "deckel") deckel_druck();
+else if (teil == "schnitt") {   // wie gedruckt, Innenseite oben
+  translate([W, 0, 0]) mirror([1, 0, 0]) {
   color("#D9D6CF") deckel_lokal();
-  translate([0, 0, 0]) {
     color("#2C6E49") gruppe_lokal("drv");
     color("#C9CDD3") gruppe_lokal("lipo");
     color("#1F4FA0") gruppe_lokal("ada");

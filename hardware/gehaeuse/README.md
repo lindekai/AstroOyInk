@@ -52,10 +52,10 @@ sit on the back cover.
 | | |
 |---|---|
 | Outer dimensions | 180.8 × 133.8 × 23.5 mm |
-| Printed parts | `wand_rahmen.stl` (visible side on the bed), `wand_deckel.stl` (outer side on the bed) |
-| Connector | 1 × USB-C (charging) on the bottom edge, left; wall in front of the socket thinned to 1 mm from the outside |
+| Printed parts | `wand_rahmen.stl` (visible side on the bed), `wand_deckel.stl` (outer side on the bed; the BME chamber and TC4056 pocket are then on the right, on the left after flipping it over) |
+| Connector | 1 × USB-C (charging) on the bottom edge, left (frame seen from the back); wall in front of the socket thinned to 1 mm from the outside |
 | Mounting | 2 keyhole slots, 100 mm apart, 15 mm below the top edge (screw head ≤ 9 mm) |
-| Test pieces | `probe_wand_rahmen.stl` + `probe_wand_deckel.stl` — bottom-left corner (75 × 45 mm: BME chamber, TC4056 pocket, buck, USB-C), same print orientation, approx. 1 h instead of 8 h |
+| Test pieces | `probe_wand_rahmen.stl` + `probe_wand_deckel.stl` — bottom-left corner (75 × 45 mm: BME chamber, TC4056 pocket, buck, USB-C), same print orientation (on the cover piece the corner lies on the right, inner side up), approx. 1 h instead of 8 h |
 | Drilling template | [`bohrschablone_wand.pdf`](bohrschablone_wand.pdf) — A4, print at 100 %, measure the reference line |
 | BME280 | separate chamber at the bottom left, 5 vents at the bottom, 3 on the left side, cable pass-through towards the ESP32 |
 | Charging electronics | on the left, on the ESP side: TC4056 in a pocket with an end stop to the right of the BME chamber, buck above it |
@@ -107,13 +107,15 @@ TC4056 USB-C, TPS62827 buck, BME280.
 
 **Wall**
 1. Place the glass face down into the frame, flex cable pointing down.
-2. Place the electronics on the back cover: battery on the right into the recess, driver board
-   at the top left onto the standoffs, slide the TC4056 socket-first (downwards) into the pocket
+2. Place the electronics on the back cover (cover lying inner side up in front of you, frame
+   next to it with its open back facing up): battery on the left into the recess, driver board
+   at the top right onto the standoffs, slide the TC4056 socket-first (downwards) into the pocket
    up to the end stop until it clicks in, buck above it into its snap frame,
-   FPC adapter with 4 × M2.5, BME280 into the holder of the bottom-left chamber
-   (sensor cable through the pass-through at the top right of the chamber wall).
+   FPC adapter with 4 × M2.5, BME280 into the holder of the bottom-right chamber
+   (sensor cable through the pass-through at the top left of the chamber wall).
    Plug the panel flex cable into the adapter.
-3. Put the back cover on — the ribs press the glass against the bezel — and screw it down with 4 × M3.
+3. Flip the back cover over like a book page and put it on — the BME chamber and USB-C end up
+   on the left, right behind the vents and the socket opening — the ribs press the glass against the bezel — and screw it down with 4 × M3.
 4. Print the [drilling template](bohrschablone_wand.pdf) at actual size, align it with a
    spirit level and drill the two points. Drive in round-head or pan-head screws
    (shank 3.5–4 mm) so that the head sticks out about 3 mm from the wall, hang the device

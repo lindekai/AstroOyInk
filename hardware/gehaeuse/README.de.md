@@ -47,10 +47,10 @@ komplett auf dem Deckel.
 | | |
 |---|---|
 | Außenmaß | 180,8 × 133,8 × 23,5 mm |
-| Druckteile | `wand_rahmen.stl` (Sichtseite aufs Bett), `wand_deckel.stl` (Außenseite aufs Bett) |
-| Anschluss | 1 × USB-C (Laden) an der Unterkante links, Wand vor der Buchse außen auf 1 mm ausgespart |
+| Druckteile | `wand_rahmen.stl` (Sichtseite aufs Bett), `wand_deckel.stl` (Außenseite aufs Bett; BME-Kammer und TC4056-Tasche liegen dann rechts, nach dem Umklappen links) |
+| Anschluss | 1 × USB-C (Laden) an der Unterkante links (Rahmen von hinten gesehen), Wand vor der Buchse außen auf 1 mm ausgespart |
 | Aufhängung | 2 Schlüssellöcher, Abstand 100 mm, 15 mm unter der Oberkante (Schraube mit Kopf ≤ 9 mm) |
-| Probestücke | `probe_wand_rahmen.stl` + `probe_wand_deckel.stl` – Ecke unten links (75 × 45 mm: BME-Kammer, TC4056-Tasche, Buck, USB-C), gleiche Druckorientierung, ca. 1 h statt 8 h |
+| Probestücke | `probe_wand_rahmen.stl` + `probe_wand_deckel.stl` – Ecke unten links (75 × 45 mm: BME-Kammer, TC4056-Tasche, Buck, USB-C), gleiche Druckorientierung (beim Deckelstück liegt die Ecke rechts, Innenseite oben), ca. 1 h statt 8 h |
 | Bohrschablone | [`bohrschablone_wand.pdf`](bohrschablone_wand.pdf) – A4, mit 100 % drucken, Kontrollstrecke nachmessen |
 | BME280 | eigene Kammer unten links, 5 Schlitze unten, 3 an der linken Seite, Kabeldurchlass Richtung ESP32 |
 | Ladeelektronik | links auf der ESP-Seite: TC4056 in einer Tasche mit Anschlag rechts neben der BME-Kammer, Buck darüber |
@@ -102,13 +102,15 @@ TC4056 USB-C, TPS62827-Buck, BME280.
 
 **Wand**
 1. Glas mit der Sichtseite nach unten in den Rahmen legen, Flexkabel nach unten.
-2. Elektronik auf dem Deckel einsetzen: Akku rechts in die Mulde, Driver Board
-   oben links auf die Stege, TC4056 mit der Buchse nach unten in die Tasche
+2. Elektronik auf dem Deckel einsetzen (Deckel liegt mit der Innenseite nach
+   oben vor dir, Rahmen daneben mit der offenen Rückseite nach oben): Akku links
+   in die Mulde, Driver Board oben rechts auf die Stege, TC4056 mit der Buchse nach unten in die Tasche
    schieben bis an den Anschlag und einrasten, Buck darüber in den Rastrahmen,
-   FPC-Adapter mit 4 × M2,5, BME280 in den Halter der Kammer unten links
-   (Sensorkabel durch den Durchlass oben rechts in der Kammerwand).
+   FPC-Adapter mit 4 × M2,5, BME280 in den Halter der Kammer unten rechts
+   (Sensorkabel durch den Durchlass oben links in der Kammerwand).
    Panel-Flexkabel am Adapter einstecken.
-3. Deckel aufsetzen – die Rippen drücken das Glas an die Blende – und mit 4 × M3 verschrauben.
+3. Deckel wie eine Buchseite umklappen und aufsetzen – BME-Kammer und USB-C landen
+   dabei links, genau hinter Lüftungsschlitzen und Buchsenloch – die Rippen drücken das Glas an die Blende – und mit 4 × M3 verschrauben.
 4. [Bohrschablone](bohrschablone_wand.pdf) in Originalgröße drucken, mit der
    Wasserwaage ausrichten und die zwei Punkte bohren. Rund- oder Linsenkopfschrauben
    (Schaft 3,5–4 mm) so eindrehen, dass der Kopf ca. 3 mm vor der Wand steht,
