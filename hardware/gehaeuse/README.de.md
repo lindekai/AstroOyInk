@@ -104,13 +104,14 @@ TC4056 USB-C, TPS62827-Buck, BME280.
 1. Glas mit der Sichtseite nach unten in den Rahmen legen, Flexkabel nach unten.
 2. Elektronik auf dem Deckel einsetzen (Deckel liegt mit der Innenseite nach
    oben vor dir, Rahmen daneben mit der offenen Rückseite nach oben): Akku links
-   in die Mulde, Driver Board oben rechts auf die Stege, TC4056 mit der Buchse nach unten in die Tasche
-   schieben bis an den Anschlag und einrasten, Buck darüber in den Rastrahmen,
+   in die Mulde, Driver Board oben rechts auf die Stege, TC4056 mit der Buchse
+   nach unten in die Tasche schieben bis an den Anschlag und einrasten, Buck darüber in den Rastrahmen,
    FPC-Adapter mit 4 × M2,5, BME280 in den Halter der Kammer unten rechts
    (Sensorkabel durch den Durchlass oben links in der Kammerwand).
    Panel-Flexkabel am Adapter einstecken.
 3. Deckel wie eine Buchseite umklappen und aufsetzen – BME-Kammer und USB-C landen
-   dabei links, genau hinter Lüftungsschlitzen und Buchsenloch – die Rippen drücken das Glas an die Blende – und mit 4 × M3 verschrauben.
+   dabei links, genau hinter Lüftungsschlitzen und Buchsenloch – die Rippen
+   drücken das Glas an die Blende – und mit 4 × M3 verschrauben.
 4. [Bohrschablone](bohrschablone_wand.pdf) in Originalgröße drucken, mit der
    Wasserwaage ausrichten und die zwei Punkte bohren. Rund- oder Linsenkopfschrauben
    (Schaft 3,5–4 mm) so eindrehen, dass der Kopf ca. 3 mm vor der Wand steht,

@@ -11,7 +11,7 @@
 //  Teile (Variable teil):
 //    "rahmen"  – Frontrahmen, Druck mit der Sichtseite auf dem Bett
 //    "deckel"  – Rueckdeckel mit Aufnahmen, Druck mit der Aussenseite auf dem Bett
-//                (gegenueber deckel() in x gespiegelt, siehe deckel_druck())
+//                (deckel() um 180 Grad um y gedreht, siehe druck_lage())
 //    "ansicht" – Zusammenbau fuer die Vorschau (haengend)
 //    "schnitt" – Deckel mit Elektronik (Vorschau)
 //    "kollision" – Schnittmenge von gruppe und gruppe2 (leer = passt)
@@ -34,7 +34,7 @@ cut_z    = -1;
 aa_maske = false;
 
 // --- Parameter ---------------------------------------------------------
-probe = [75, 45];      // Probestueck: Ausschnitt x 0..75, y 0..45 (Ecke unten links)
+probe = [75, 45];      // Probestueck-Groesse (Ecke unten links, eingebaut)
 rand     = 5;          // Wandstaerke seitlich und unten/oben
 kinn     = 6;          // Freiraum unter dem Glas (Flexkabel)
 oben     = 6;          // Freiraum ueber dem Glas (Schraubdome)
@@ -229,11 +229,12 @@ module deckel_lokal() {
 
 module deckel() { translate([0, 0, D]) mirror([0, 0, 1]) deckel_lokal(); }
 
-// Druckteil: deckel() ist nur eine Spiegelung in z, ein echtes Teil wird aber
-// umgedreht (180 Grad um y, x wird mit gespiegelt). Damit USB-C und BME-Kammer
-// eingebaut an der richtigen Stelle sitzen, wird der Druck in x gespiegelt.
-// Aussenseite auf dem Bett, Innenseite (z' > 0) nach oben.
-module deckel_druck() { translate([W, 0, deckel_t]) mirror([1, 0, 0]) deckel_lokal(); }
+// Drucklage: das Einbauteil umgedreht (180 Grad um y), wie man den gedruckten
+// Deckel auch in der Hand umdreht. Aussenseite auf dem Bett, Innenseite oben.
+// So folgt der Druck jeder Aenderung an deckel() und kann nicht seitenverkehrt
+// werden (deckel() selbst ist nur eine Spiegelung in z von deckel_lokal()).
+module druck_lage() { translate([W, 0, D + deckel_t]) rotate([0, 180, 0]) children(); }
+module deckel_druck() { druck_lage() deckel(); }
 
 // --- Elektronik (Huellkoerper, Deckel-Koordinaten) -----------------------
 module drv_k()  { translate([0, 0, drv_h]) cube([drv_l, drv_b, drv_t]);
@@ -290,17 +291,7 @@ else if (teil == "probe_rahmen") intersection() { rahmen(); translate([-1, -1, -
 else if (teil == "probe_deckel") intersection() { deckel_druck(); translate([W - probe[0], -1, -1]) cube([probe[0] + 1, probe[1] + 1, D + 5]); }
 else if (teil == "rahmen") rahmen();
 else if (teil == "deckel") deckel_druck();
-else if (teil == "schnitt") {   // wie gedruckt, Innenseite oben
-  translate([W, 0, 0]) mirror([1, 0, 0]) {
-  color("#D9D6CF") deckel_lokal();
-    color("#2C6E49") gruppe_lokal("drv");
-    color("#C9CDD3") gruppe_lokal("lipo");
-    color("#1F4FA0") gruppe_lokal("ada");
-    color("#2252A8") gruppe_lokal("tc");
-    color("#1D4E9A") gruppe_lokal("buck");
-    color("#6B2C8F") gruppe_lokal("bme");
-  }
-}
+else if (teil == "schnitt") druck_lage() { color("#D9D6CF") deckel(); elektronik(); }   // wie gedruckt
 else {
   // haengend: Front zeigt nach -y, oben ist +z
   rotate([90, 0, 0]) {

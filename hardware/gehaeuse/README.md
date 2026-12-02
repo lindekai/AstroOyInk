@@ -115,7 +115,8 @@ TC4056 USB-C, TPS62827 buck, BME280.
    (sensor cable through the pass-through at the top left of the chamber wall).
    Plug the panel flex cable into the adapter.
 3. Flip the back cover over like a book page and put it on — the BME chamber and USB-C end up
-   on the left, right behind the vents and the socket opening — the ribs press the glass against the bezel — and screw it down with 4 × M3.
+   on the left, right behind the vents and the socket opening — the ribs press the glass
+   against the bezel — and screw it down with 4 × M3.
 4. Print the [drilling template](bohrschablone_wand.pdf) at actual size, align it with a
    spirit level and drill the two points. Drive in round-head or pan-head screws
    (shank 3.5–4 mm) so that the head sticks out about 3 mm from the wall, hang the device
