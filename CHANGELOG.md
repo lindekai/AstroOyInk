@@ -24,9 +24,12 @@ Alle relevanten Änderungen am Projekt.
   `gehaeuse_*_hero_en.png` (`make_gehaeuse_mockups.py --lang en`). Die
   deutschen Grafiken bleiben byte-identisch. CHANGELOG bleibt Deutsch.
 - 📣 **Promo-Material** `tools/promo/build_promo.sh` — Instagram-Reel
-  (1080×1920, 28 s) und Story-Serie (5 Bilder) aus den echten
-  Projektgrafiken: E-Ink-Refresh, Kamerafahrten über beide Modi, beide
-  Gehäuse, Steckbrett-Aufbau, GitHub-Link.
+  (1080×1920, 31 s), Story-Serie (5 Bilder) und Feed-Karussell (6 Bilder,
+  1080×1350) aus den echten Projektgrafiken: E-Ink-Refresh, Kamerafahrten
+  über beide Modi, beide Gehäuse, Steckbrett-Aufbau, GitHub-Link. Echte
+  Fotos vom Tischgehäuse (`tools/promo/photos/`, ohne Metadaten) im Reel,
+  in Story 1, im Karussell und als alternatives Reel-Cover. Captions
+  EN/DE, Alt-Texte, Sticker und Zeitplan in `tools/promo/posting_kit.md`.
 - 🌍 **Display-Sprache Deutsch/Englisch** — `#define DISPLAY_LANG LANG_EN` in
   `config.h` stellt alle Display-Texte, Wochentage, Datum („Sun 29 Nov“),
   Mondphasen, Himmelsrichtungen und die Felder im Captive Portal auf Englisch.

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # =====================================================================
 #  tools/promo/build_promo.sh
-#  Erzeugt das Instagram-Reel (1080x1920, 28 s, stumm) und die
-#  Story-Serie (5 Bilder 1080x1920) aus den echten Projektgrafiken.
+#  Erzeugt das Instagram-Reel (1080x1920, 31 s, stumm), die
+#  Story-Serie (5 Bilder 1080x1920) und den Feed-Beitrag (Karussell,
+#  6 Bilder 1080x1350) aus den Projektgrafiken + echten Fotos (photos/).
 #
 #  Aufruf:  tools/promo/build_promo.sh [ausgabe-ordner]
 #  Default: tools/promo/out/   (in .gitignore)
@@ -56,9 +57,13 @@ echo "=== Reel ==="
 python3 "$HERE/make_reel.py" "$ASSETS" "$OUT/AstroOyInk_reel.mp4"
 python3 "$HERE/make_reel.py" "$ASSETS" "$OUT/AstroOyInk_cover.mp4" --frames 3.2 >/dev/null
 mv "$OUT/AstroOyInk_cover_003.2.png" "$OUT/AstroOyInk_cover.png"
+python3 "$HERE/make_reel.py" "$ASSETS" "$OUT/AstroOyInk_cover_photo.png" --photo-cover >/dev/null
 
 echo "=== Story ==="
 python3 "$HERE/make_story.py" "$ASSETS" "$OUT/story"
 
+echo "=== Feed-Karussell ==="
+python3 "$HERE/make_carousel.py" "$ASSETS" "$OUT/post"
+
 echo
-echo "Fertig: $OUT/AstroOyInk_reel.mp4, $OUT/AstroOyInk_cover.png, $OUT/story/"
+echo "Fertig: $OUT/AstroOyInk_reel.mp4, $OUT/AstroOyInk_cover*.png, $OUT/story/, $OUT/post/"

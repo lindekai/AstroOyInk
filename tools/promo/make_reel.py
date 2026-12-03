@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""AstroOyInk Instagram-Reel: 1080x1920, 30 fps, 28 s, stumm. Aufruf ueber tools/promo/build_promo.sh.
+"""AstroOyInk Instagram-Reel: 1080x1920, 30 fps, 31 s, stumm. Aufruf ueber tools/promo/build_promo.sh.
 Aufruf: python3 make_reel.py <asset-dir> <out.mp4> [--frames a,b,c  → nur Standbilder]
+       python3 make_reel.py <asset-dir> <out.png> --photo-cover   → Reel-Cover mit echtem Foto
+Als Modul (make_story, make_carousel): die Aufrufer haben den Asset-Ordner ebenfalls als
+1. Argument, die Assets werden beim Import aus sys.argv[1] geladen.
 """
 import math, random, subprocess, sys, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
 A = sys.argv[1]
-OUT = sys.argv[2]
-STILLS = None
-if len(sys.argv) > 4 and sys.argv[3] == "--frames":
-    STILLS = [float(x) for x in sys.argv[4].split(",")]
+PHOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photos")
 
 W, H, FPS = 1080, 1920, 30
-DUR = 28.0
+DUR = 31.0
 BG0, BG1 = (8, 11, 24), (20, 27, 51)
 WHITE, SUB, RED, RED2 = (241, 243, 248), (154, 164, 192), (255, 90, 95), (200, 16, 46)
 PAPER = (236, 235, 228)
@@ -33,6 +33,8 @@ BB = Image.open(os.path.join(A, "breadboard.png")).convert("RGB")
 BB = BB.crop((140, 108, 2106, 734))
 CASE_DESK = Image.open(os.path.join(A, "case_desk.png")).convert("RGBA")
 CASE_WALL = Image.open(os.path.join(A, "case_wall.png")).convert("RGBA")
+# Echtes Foto (tools/promo/photos): Geraet + Sockel als 4:3-Ausschnitt des 2576x1932-Fotos
+PHOTO = Image.open(os.path.join(PHOTOS, "photo_desk_front.jpg")).convert("RGB").crop((230, 250, 2230, 1750))
 _case_cache = {}
 def case_img(which, w):
     k = (which, w)
@@ -115,6 +117,17 @@ def rounded(size, r, fill):
     ImageDraw.Draw(m).rounded_rectangle([0, 0, size[0] - 1, size[1] - 1], r, fill=255)
     return m
 
+_card_cache = {}
+def card(img, src, w, top, r=26, alpha=1.0):
+    """src als abgerundete Karte der Breite w, horizontal zentriert. Gibt die Hoehe zurueck."""
+    k = (id(src), w, r)
+    if k not in _card_cache:
+        h = int(w * src.height / src.width)
+        _card_cache[k] = (src.resize((w, h), Image.LANCZOS), rounded((w, h), r, 255))
+    im, m = _card_cache[k]
+    img.paste(im, ((W - w) // 2, int(top)), m if alpha >= 1 else m.point(lambda v: int(v * alpha)))
+    return im.height
+
 SHADOW_CACHE = {}
 def device(frame, screen, cx, cy, sw, zoom=None, alpha=1.0):
     """Geraet mit Rahmen. Ohne zoom: Panelbreite sw, Mitte (cx, cy).
@@ -184,6 +197,28 @@ def rich_line(d, parts, y, size, w="heavy", alpha=1.0):
         c = tuple(int(lerp(BG0[i], col[i], alpha)) for i in range(3))
         d.text((x, y), p, font=f, fill=c)
         x += d.textlength(p, font=f)
+
+def logo(d, y, size, alpha=1.0):
+    rich_line(d, [("Astro", WHITE), ("Oy", RED), ("Ink", WHITE)], y, size, "heavy", alpha)
+
+def eyebrow(d, text, y):
+    """Rote Dachzeile in Sperrsatz (Story, Karussell)."""
+    f = font(30, "demi")
+    x = (W - d.textlength(text, font=f) - len(text) * 4) / 2
+    for ch in text:                       # Sperrsatz von Hand
+        d.text((x, y), ch, font=f, fill=RED)
+        x += d.textlength(ch, font=f) + 4
+
+def pills(d, labels, y, gap, size):
+    for i, lab in enumerate(labels):
+        pill(d, W / 2, y + i * gap, lab, 1.0, size=size)
+
+def case_glow(img, which, cx, cy, w):
+    """Gehaeuse freigestellt mit Lichtkegel dahinter. Gibt die Unterkante zurueck."""
+    im = case_img(which, w)
+    img.paste((70, 86, 140), (int(cx - 600), int(cy - 600)), GLOW)
+    img.paste(im, (int(cx - im.width / 2), int(cy - im.height / 2)), im)
+    return cy + im.height / 2
 
 def pill(d, cx, y, label, alpha=1.0, accent=RED, size=38):
     """Pill mit echter Transparenz (eigene Ebene), kein dunkler Fleck beim Einblenden."""
@@ -317,6 +352,45 @@ def case_scene(img, d, t):
         pill(d, W / 2, CLIP_B + 30, label, a, size=36)
 
 
+PHOTO_T0, PHOTO_LEN = CASE_T0 + CASE_LEN, 3.2
+INSERT_LEN = CASE_LEN + PHOTO_LEN     # nachtraeglich eingeschobene Szenen vor Hardware + CTA
+PHOTO_W, PHOTO_H = 1000, 750
+PHOTO_ZOOM = 0.07                     # 7 % Zoom ueber die Szene
+# Einmal vorskaliert, gross genug fuer den vollen Zoom ohne Hochskalieren
+PHOTO_KB = PHOTO.resize((int(PHOTO_W * (1 + PHOTO_ZOOM)), int(PHOTO_H * (1 + PHOTO_ZOOM))), Image.LANCZOS)
+PHOTO_MASK = rounded((PHOTO_W, PHOTO_H), 28, 255)
+
+def photo_scene(img, d, t):
+    """Echtes Foto vom Schreibtisch, langsame Ken-Burns-Fahrt."""
+    t0 = PHOTO_T0
+    p = (t - t0) / PHOTO_LEN
+    fade_in = seg(t, t0 + 0.05, t0 + 0.45)
+    a = min(fade_in, 1 - seg(t, t0 + PHOTO_LEN - 0.35, t0 + PHOTO_LEN))
+    text_block(d, ["Printed. Flashed.", "On my desk."], 300 + int((1 - fade_in) * 30), 74, WHITE, "heavy", a)
+    if a <= 0:
+        return
+    sw, sh = PHOTO_KB.size
+    z = 1.0 + PHOTO_ZOOM * p
+    cw, ch = sw / z, sh / z
+    cx, cy = sw / 2, sh / 2 + 40 * p * sw / PHOTO.width   # 40 px (Originalfoto) nach unten
+    im = PHOTO_KB.resize((PHOTO_W, PHOTO_H), Image.BICUBIC,
+                         box=(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2))
+    top = int(560 + (1 - seg(t, t0, t0 + 0.5)) * 50)
+    img.paste(im, ((W - PHOTO_W) // 2, top), PHOTO_MASK.point(lambda v: int(v * a)))
+    pill(d, W / 2, top + PHOTO_H + 50, "Real photo · German UI, English built in", a, size=34)
+
+
+def photo_cover():
+    """Alternatives Reel-Cover mit echtem Foto (1080x1920). Instagram zeigt im Profilraster
+    nur die Mitte 1080x1440 (y 240…1680) – alles Wichtige liegt dort."""
+    img = background(0.3, 0.15)
+    d = ImageDraw.Draw(img)
+    text_block(d, ["Is tonight worth", "setting up the scope?"], 330, 76, WHITE, "heavy")
+    card(img, PHOTO, 1000, 600, 28)
+    logo(d, 1420, 100)
+    return img
+
+
 def frame_at(t):
     dark = seg(t, 8.4, 9.6) * 0.6 * (1 - seg(t, 16.2, 17.0))
     img = background(t, dark)
@@ -324,8 +398,11 @@ def frame_at(t):
     if CASE_T0 <= t < CASE_T0 + CASE_LEN:
         case_scene(img, d, t)
         return img
-    if t >= CASE_T0 + CASE_LEN:
-        t -= CASE_LEN          # Hardware- und Abschluss-Szene wie vorher, nur spaeter
+    if PHOTO_T0 <= t < PHOTO_T0 + PHOTO_LEN:
+        photo_scene(img, d, t)
+        return img
+    if t >= PHOTO_T0 + PHOTO_LEN:
+        t -= INSERT_LEN             # Hardware- und Abschluss-Szene wie vorher, nur spaeter
 
     # ---- Bildschirminhalt + Refresh
     if t < 0.5:
@@ -375,13 +452,8 @@ def frame_at(t):
     if 16.45 <= t < 20.8:
         a = min(seg(t, 16.5, 17.0), 1 - seg(t, 20.4, 20.8))
         text_block(d, ["Build it yourself."], 300 + int((1 - seg(t, 16.4, 16.9)) * 30), 74, WHITE, "heavy", a)
-        # Steckbrett-Karte
-        cw = 1040
-        ch = int(cw * BB.size[1] / BB.size[0])
-        card = BB.resize((cw, ch), Image.LANCZOS)
         ky = 470 + int((1 - seg(t, 16.5, 17.1)) * 60)
-        m = rounded((cw, ch), 24, 255).point(lambda v: int(v * a))
-        img.paste(card, ((W - cw) // 2, ky), m)
+        ch = card(img, BB, 1040, ky, 24, a)            # Steckbrett-Karte
         chips = ["ESP32 + Waveshare 7.5\" 3-color e-paper", "Deep sleep · runs on a LiPo",
                  "3D-printable case, no glue", "Arduino IDE · N.I.N.A. API"]
         for i, c in enumerate(chips):
@@ -394,7 +466,7 @@ def frame_at(t):
     if t >= 20.6:
         a = seg(t, 20.6, 21.1)
         pos, box = device(img, WEATHER, W / 2, 760, 700, alpha=a)
-        rich_line(d, [("Astro", WHITE), ("Oy", RED), ("Ink", WHITE)], 1180, 112, "heavy", a)
+        logo(d, 1180, 112, a)
         b = seg(t, 21.2, 21.6)
         text_block(d, ["Free & open source · MIT"], 1340, 44, SUB, "demi", b)
         c = seg(t, 21.7, 22.1)
@@ -408,8 +480,13 @@ def frame_at(t):
 
 
 def main():
-    if STILLS:
-        for s in STILLS:
+    OUT = sys.argv[2]
+    if sys.argv[3:4] == ["--photo-cover"]:
+        photo_cover().save(OUT)
+        print("ok", OUT)
+        return
+    if sys.argv[3:4] == ["--frames"]:
+        for s in (float(x) for x in sys.argv[4].split(",")):
             p = OUT.replace(".mp4", f"_{s:05.1f}.png")
             frame_at(s).save(p)
             print(p)
